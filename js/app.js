@@ -498,7 +498,7 @@ function iconsOf(k){var u=[];(day(k).acts||[]).forEach(function(a){if(u.indexOf(
 function planCards(){var h='';
 h+='<h2 style="font-size:18px;margin:22px 0 10px">Meine Trainingstage (Vorlagen)</h2>';
 S.plans.forEach(function(q,i){
-if(EP!==q.id){h+='<section class="card"><div class="sh"><b style="font-size:17px">'+esc(q.n)+'</b><button class="edit" style="position:static" data-a="ep" data-v="'+i+'" aria-label="Trainingstag bearbeiten">'+PEN+'</button></div>'+(q.ex.length?q.ex.map(function(x){return'<div class="row" style="margin:8px 0 0"><span>'+esc(x.n||"Übung")+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join(""):'<p class="mu">Noch keine Übungen. Tippe auf den Stift, um welche hinzuzufügen.</p>')+'</section>';return}
+if(EP!==q.id){h+='<section class="card"><div class="sh"><b style="font-size:17px">'+esc(q.n)+'</b><button class="sec train-edit-action" style="min-height:34px;padding:0 12px" data-a="ep" data-v="'+i+'" aria-label="Trainingstag bearbeiten">Bearbeiten</button></div>'+(q.ex.length?q.ex.map(function(x){return'<div class="row" style="margin:8px 0 0"><span>'+esc(x.n||"Übung")+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join(""):'<p class="mu">Noch keine Übungen. Tippe auf „Bearbeiten“, um Übungen hinzuzufügen.</p>')+'</section>';return}
 h+='<section class="card" style="border-color:var(--accent)"><input data-pn="'+i+'" value="'+esc(q.n)+'" aria-label="Name des Trainingstags" style="font-weight:700;margin-bottom:10px">';
 q.ex.forEach(function(x,j){var a='data-p="'+i+'" data-e="'+j+'"';h+='<div class="ex"><input class="n" '+a+' data-f="n" value="'+esc(x.n)+'" placeholder="Übung" aria-label="Übung"><button data-a="de" data-p="'+i+'" data-v="'+j+'" aria-label="Übung löschen">×</button><div><label>Sätze</label><input '+a+' data-f="s" type="number" inputmode="numeric" value="'+x.s+'"></div><div><label>Wdh.</label><input '+a+' data-f="r" type="number" inputmode="numeric" value="'+x.r+'"></div><div><label>kg</label><input '+a+' data-f="w" type="number" inputmode="decimal" value="'+x.w+'"></div><label class="chk" style="grid-column:1/5;min-height:36px"><input type="checkbox" '+a+' data-f="u"'+(x.u?" checked":"")+'> Einseitig (je Seite)</label></div>'});
 h+='<div class="g" style="margin-top:8px"><select id="lib_plan_'+i+'"><option value="">Übung aus Bibliothek wählen …</option>'+(S.exercises||[]).map(function(x,j){return'<option value="'+j+'">'+esc(x.n)+'</option>'}).join('')+'</select><button class="sec" data-a="addlibplan" data-v="'+i+'">Hinzufügen</button></div><button class="sec" data-a="ae" data-v="'+i+'" style="width:100%">+ Eigene Übung</button><div class="two"><button class="sec" data-a="dp" data-v="'+i+'">Tag löschen</button><button class="pri" data-a="sv2" data-v="'+i+'" style="min-height:46px">Tag speichern</button></div></section>'});
@@ -506,13 +506,13 @@ return h}
 function vW(){var acts=day(cur).acts||[],kc=acts.reduce(function(a,x){return a+(x.kcal||0)},0),mi=acts.reduce(function(a,x){return a+(x.dur||0)},0);
 var h=top(1)+'<h1 class="ttl" style="margin:2px 0 12px">Training</h1><section class="card hc"><div class="rg" style="margin:6px 0 10px"><div style="text-align:center"><div style="font-size:52px;font-weight:800;line-height:1">🔥 '+fmt(kc)+'</div><div class="rmacros" style="justify-content:center;margin-top:10px"><span class="rmpill">⏱️ '+fmt(mi)+' min</span><span class="rmpill p">🏋️ '+acts.length+' Einheiten</span></div></div></div></section>';
 h+='<section class="mcard"><div class="mh"><span class="ico">🏋️</span><div><b style="font-size:18px">Trainingseinheiten</b><small>'+(acts.length?acts.length+" eingetragen":"Noch nichts eingetragen")+'</small></div><button class="add" data-a="aopen" aria-label="Trainingseinheit hinzufügen">+</button></div>';
-acts.forEach(function(x){h+='<div class="row"><span>'+x.ic+' '+esc(x.n)+(x.pl?" · "+esc(x.pl):"")+'<small>'+fmt(x.dur)+' min'+(x.km?" · "+x.km+" km":"")+(x.ex&&x.ex.length?" · "+x.ex.length+" Übungen":"")+'</small></span><span style="display:flex;align-items:center"><b>'+fmt(x.kcal)+' kcal</b><button data-a="editact" data-v="'+x.id+'" aria-label="Bearbeiten" style="font-size:16px">✎</button><button data-a="adel" data-v="'+x.id+'" aria-label="Löschen">×</button></span></div>'});
+acts.forEach(function(x){h+='<div class="row"><span>'+x.ic+' '+esc(x.n)+(x.pl?" · "+esc(x.pl):"")+'<small>'+fmt(x.dur)+' min'+(x.km?" · "+x.km+" km":"")+(x.ex&&x.ex.length?" · "+x.ex.length+" Übungen":"")+'</small></span><span style="display:flex;align-items:center"><b>'+fmt(x.kcal)+' kcal</b><button class="sec train-edit-action" data-a="editact" data-v="'+x.id+'" aria-label="Trainingseinheit bearbeiten">Bearbeiten</button><button data-a="adel" data-v="'+x.id+'" aria-label="Löschen">×</button></span></div>'});
 h+='</section><button class="pri" data-a="aopen" style="background:var(--o);margin-bottom:8px">Trainingseinheit hinzufügen</button>';
 var pg=prog(),names=Object.keys(pg).sort(function(a,b){return pg[b][pg[b].length-1].d.localeCompare(pg[a][pg[a].length-1].d)});
 h+='<h2 style="font-size:18px;margin:22px 0 10px">Übungen &amp; Progression</h2>';
 if(!names.length)h+='<p class="mu">Sobald du Krafttraining einträgst, siehst du hier alle Übungen mit Gewicht, Sätzen und Wiederholungen.</p>';
 names.forEach(function(n){var l=pg[n],z=l[l.length-1],best=Math.max.apply(0,l.map(function(x){return x.w})),dw=Math.round((z.w-l[0].w)*10)/10;
-h+='<details class="card" style="padding:12px 14px;margin-bottom:8px"><summary style="color:var(--ink);margin:0"><b>'+esc(n)+'</b> · '+z.s+' × '+z.r+(z.u?' je Seite':'')+' · '+z.w+' kg<br><span class="mu">Bestwert '+best+' kg'+(l.length>1?" · "+(dw>=0?"+":"")+dw+" kg seit Start":"")+'</span></summary>'+l.slice(-10).reverse().map(function(x){return'<div class="row" style="margin:6px 0 0"><span>'+dstr(x.d)+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join("")+'<button class="sec" data-a="improve" data-v="'+encodeURIComponent(n)+'" style="margin-top:8px;width:100%">↗ Verbesserung speichern</button></details>'});
+h+='<details class="card progression-card"><summary><span class="prog-name">'+esc(n)+'</span><span class="prog-current">'+z.s+' × '+z.r+(z.u?' je Seite':'')+' · '+z.w+' kg</span><span class="prog-best">Bestwert '+best+' kg'+(l.length>1?" · "+(dw>=0?"+":"")+dw+" kg seit Start":"")+'</span><span class="prog-chevron">⌄</span></summary>'+l.slice(-10).reverse().map(function(x){return'<div class="row" style="margin:6px 0 0"><span>'+dstr(x.d)+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join("")+'<button class="sec" data-a="improve" data-v="'+encodeURIComponent(n)+'" style="margin-top:8px;width:100%">↗ Verbesserung speichern</button></details>'});
 return h+'<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px"><small class="mu">Trainingstage (Vorlagen) und Routinen verwaltest du in den Einstellungen. Hier fügst du mit „+“ einen Trainingstag nur für diesen Tag hinzu und kannst ihn für heute anpassen.</small><button class="sec" data-a="goz" style="min-height:34px;padding:0 10px;font-size:12px;flex-shrink:0">Einstellungen</button></div>'}
 
 /* Fortschritt (Screenshot 3: Woche/Monat/Alle, Aktuell, Veränderung, Ø/Tag, Achsen) */
@@ -1939,7 +1939,7 @@ function openSheet(m,scan){
   if(scan){setSheetTab("scan");$("scanBtn").click()}else setSheetTab("search");
 }
 function stopCam(){clearTimeout(timer);clearInterval(timer);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}try{trk=null}catch(e){}$("vid").hidden=true;if($("scanph"))$("scanph").hidden=false;var tb=$("torchBtn");if(tb){tb.hidden=true;tb.dataset.on="";tb.textContent="Licht an"}var sb2=$("scanBtn");if(sb2)sb2.textContent="Kamera starten"}
-function closeSheet(){stopCam();$("sheet").hidden=true;["fn","code","desc","photo","psearch","ai_answer"].forEach(function(i){$(i).value=""});$("fa").value="100";$("funit").value="g";$("f_add_water").checked=true;syncUnitUI();FK.forEach(function(k){FE(k).value=""});$("fs").checked=true;$("ffav").checked=false;photos=[];aiFoodAnswer="";aiFoodQuestion="";if($("ai_chatlog"))$("ai_chatlog").innerHTML="";if($("ai_followup"))$("ai_followup").hidden=true;curCode="";delete $("f_kcal").dataset.auto;calcHint()}
+function closeSheet(){stopCam();$("sheet").hidden=true;["fn","code","desc","photo","psearch","ai_answer"].forEach(function(i){$(i).value=""});$("fa").value="100";$("funit").value="g";$("f_add_water").checked=true;syncUnitUI();FK.forEach(function(k){FE(k).value=""});$("fs").checked=true;$("ffav").checked=false;photos=[];if($("ai_photo_preview")){$("ai_photo_preview").innerHTML="";$("ai_photo_preview").hidden=true}aiFoodAnswer="";aiFoodQuestion="";if($("ai_chatlog"))$("ai_chatlog").innerHTML="";if($("ai_followup"))$("ai_followup").hidden=true;curCode="";delete $("f_kcal").dataset.auto;calcHint()}
 function syncUnitUI(){
   var isMl=$("funit").value==="ml";
   $("ml_water_opt").hidden=!isMl;
@@ -2083,12 +2083,25 @@ if($("bcPhoto"))$("bcPhoto").addEventListener("change",async function(){
   else msg("Im Foto wurde kein Barcode erkannt. Näher heran, scharf stellen – oder Code unten eintippen.")
  }catch(e){msg(camErr(e))}
 });
+function renderFoodPhotoPreview(){
+ var box=$("ai_photo_preview");if(!box)return;box.innerHTML="";
+ if(!photos.length){box.hidden=true;return}box.hidden=false;
+ photos.forEach(function(file){var im=document.createElement("img");im.alt="Angehängtes Essensfoto";im.src=URL.createObjectURL(file);im.className="ai-photo-thumb";box.appendChild(im)});
+ var cap=document.createElement("span");cap.className="ai-photo-count";cap.textContent=photos.length+" Bild"+(photos.length===1?"":"er")+" angehängt";box.appendChild(cap);
+}
 $("photoBtn").addEventListener("click",function(){$("photo").click()});
 $("photo").addEventListener("change",function(){
  photos=Array.prototype.slice.call(this.files||[]);this.value="";
- if(photos.length){setSheetTab("manual");$("ai_chatlog").innerHTML='<div class="mu">'+photos.length+' Bild'+(photos.length===1?'':'er')+' angehängt. Du kannst sie zusammen mit einer Beschreibung senden.</div>'}
+ if(photos.length){setSheetTab("manual");renderFoodPhotoPreview();if(!$("ai_chatlog").children.length)aiChatLine("VitaLeo",photos.length+' Bild'+(photos.length===1?'':'er')+' angehängt. Beschreibe dein Essen und starte die Schätzung.')}
 });
-function aiChatLine(who,text){var el=$("ai_chatlog");if(!el)return;var d=document.createElement("div");d.style.cssText="padding:9px 11px;border-radius:12px;max-width:92%;"+(who==="Du"?"align-self:flex-end;background:var(--accent);color:white":"align-self:flex-start;background:var(--bg);border:1px solid var(--line)");d.textContent=(who?who+": ":"")+text;el.appendChild(d)}
+function aiChatLine(who,text){var el=$("ai_chatlog");if(!el)return;var d=document.createElement("div");d.className="ai-chat-message "+(who==="Du"?"ai-chat-user":"ai-chat-assistant");d.textContent=text;el.appendChild(d);el.scrollTop=el.scrollHeight}
+function aiFoodResultCard(r,fo,rangeText){
+ var el=$("ai_chatlog");if(!el)return;
+ var d=document.createElement("div");d.className="ai-result-card";
+ var rows=[["Kalorien",Math.round(+r.kcal||0)+" kcal"],["Protein",fmt(+r.protein||0)+" g"],["Kohlenhydrate",fmt(+r.carbs||0)+" g"],["Fett",fmt(+r.fat||0)+" g"]];
+ d.innerHTML='<div class="ai-result-head"><b>'+esc(fo.n)+'</b><span>KI-Schätzung</span></div><div class="ai-kcal">'+(rangeText?esc(rangeText):Math.round(+r.kcal||0)+" kcal")+'</div><div class="ai-macro-grid">'+rows.map(function(x){return'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("")+'</div><p class="ai-result-note">Werte sind Schätzungen. Du kannst die Beschreibung ergänzen oder die Angaben unten anpassen.</p>';
+ el.appendChild(d);el.scrollTop=el.scrollHeight;
+}
 function showFoodQuestion(q,opts){
  aiFoodQuestion=q||"";$("ai_followup").hidden=!q;
  if(!q)return;
@@ -2101,6 +2114,7 @@ async function runFoodEstimate(answer){
  if(!smp){msg("Trage unter „Einstellungen → KI-Zugang“ einen API-Schlüssel ein.");return}
  if(isOff()){msg("Offline: Die KI-Schätzung braucht Internet.");return}
  var desc=$("desc").value.trim();
+ if(!answer)aiChatLine("Du",desc||(photos.length?"Bitte diese angehängten Bilder einschätzen.":""));
  if(!desc&&!photos.length&&!answer){msg("Beschreibe dein Essen oder füge mindestens ein Bild hinzu.");return}
  btn.dataset.busy="1";btn.disabled=true;
  var tick=setInterval(function(){msg("KI analysiert …")},1200);msg("KI analysiert …");
@@ -2128,8 +2142,8 @@ async function runFoodEstimate(answer){
     NUT.forEach(function(x){var mv=+r[x[0]]||0;if(mv>0)fo[x[0]]=Math.round(mv*f*100)/100});
     fill(fo);$("fa").value=Math.round(g);curCode="";
     var range=(+r.kcal_min>0&&+r.kcal_max>=+r.kcal_min)?(" · geschätzte Spanne "+Math.round(+r.kcal_min)+"–"+Math.round(+r.kcal_max)+" kcal"):"";
-    aiChatLine("VitaLeo","Schätzung fertig: "+fo.n+" · ca. "+Math.round(+r.kcal||0)+" kcal"+range+". Du kannst die Werte unten prüfen und anpassen.");
-    msg("Schätzung eingetragen. Prüfe bei Bedarf Menge und Nährwerte.");
+    aiFoodResultCard(r,fo,(+r.kcal_min>0&&+r.kcal_max>=+r.kcal_min)?Math.round(+r.kcal_min)+"–"+Math.round(+r.kcal_max)+" kcal": "");
+    msg("Schätzung aktualisiert. Prüfe die Werte und tippe auf „Eintragen“, wenn alles passt.");
     aiFoodAnswer="";aiFoodQuestion="";
   }
  }catch(e){msg(e&&e.api?e.message:"Die Schätzung hat nicht geklappt"+(e&&e.message?" ("+e.message+")":"")+". Bitte versuche es erneut.")}
