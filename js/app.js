@@ -93,7 +93,7 @@ S.progressPhotos=S.progressPhotos||[];
 S.ui.lastBackupPrompt=S.ui.lastBackupPrompt||"";
 S.goals.steps=S.goals.steps||10000;NUT.forEach(function(x){if(S.goals[x[0]]==null)S.goals[x[0]]=x[3]});if(S.goals.creatine==null)S.goals.creatine=5;
 S.cfg=Object.assign({calKcal:true,calIcons:true,calEntries:true,autoMicros:true},S.cfg||{});
-S.cfg.tabs=Object.assign({w:true,v:true,r:true,n:true,l:true,b:false},S.cfg.tabs||{});
+S.cfg.tabs=Object.assign({w:true,v:true,r:true,l:true,b:false},S.cfg.tabs||{});
 S.cfg.mods=Object.assign({steps:false,habits:true,todo:true,tasks:true,mood:false,shop:true,supps:true,weekStats:true,weekly:true,dayLook:true,photos:true,bodyMeasures:true},S.cfg.mods||{});
 if(S.goals&&S.goals.mode==="Reverse")S.goals.mode="Erhaltung";
 
@@ -184,7 +184,7 @@ function mergeState(base,inc){
   out.goals=Object.assign(nutGoals(),{kcal:2200,p:150,c:250,f:70,fi:30,su:50,sa:6,w:3000,steps:10000,mode:"Individuell",maint:2500},base.goals||{},inc.goals||{});
   if(out.goals.mode==="Reverse")out.goals.mode="Erhaltung";
   out.cfg=Object.assign({calKcal:true,calIcons:true,calEntries:true,autoMicros:true},base.cfg||{},inc.cfg||{});
-  out.cfg.tabs=Object.assign({w:true,v:true,r:true,n:true,l:true,b:false},base.cfg&&base.cfg.tabs||{},inc.cfg&&inc.cfg.tabs||{});
+  out.cfg.tabs=Object.assign({w:true,v:true,r:true,l:true,b:false},base.cfg&&base.cfg.tabs||{},inc.cfg&&inc.cfg.tabs||{});
   out.cfg.mods=Object.assign({steps:false,habits:true,todo:true,tasks:true,mood:false,shop:true,supps:true,weekStats:true,weekly:true,dayLook:true,photos:true,bodyMeasures:true},base.cfg&&base.cfg.mods||{},inc.cfg&&inc.cfg.mods||{});
   out.ui=Object.assign({m:{w:1},range:"all",lastBackupPrompt:""},base.ui||{},inc.ui||{});
   out.grades=Object.assign({level:"ober",hj:1,wk:50,subjects:[],abi:{lk1:"",lk2:"",p3:"",p4:"",p5:""}},base.grades||{},inc.grades||{});
@@ -393,12 +393,11 @@ function hasNewWeekly(){if((S.cfg.mods||{}).weekly===false)return false;var d=ne
 function top(nc){
   var T=S.cfg.tabs||{},M=S.cfg.mods||{};
   var dayBtn=(M.dayLook!==false)?'<button class="ic" data-a="day" aria-label="Heute im Blick" title="Heute im Blick" style="font-size:16px">⚡</button>':'';
-  var gradeBtn=T.n?'<button class="ic" data-a="gon" aria-label="Noten" title="Noten" style="font-size:16px;font-weight:800;color:var(--ok)">Ø</button>':'';
   var wkBtn=(M.weekly===false)?'':'<button class="ic" data-a="week" aria-label="Wochenrückblick" title="Wochenrückblick">'+IWK+(hasNewWeekly()?'<span class="badge-dot"></span>':'')+'</button>';
   var openShopN=(S.shop||[]).filter(function(x){return !x.d}).length;
   var cartBtn=(M.shop&&T.l)?'<button class="ic" data-a="gol" aria-label="Einkaufsliste" title="Einkaufsliste"><svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L19 8H6.2"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/></svg>'+(openShopN?'<span class="cnt">'+(openShopN>99?"99+":openShopN)+'</span>':'')+'</button>':'';
   var calBtn='<button class="ic" data-a="cal" aria-label="Kalender" title="Kalender">'+ICAL+'</button>';
-  return'<header class="top"><div class="dn"><div><b>'+lab(cur)+'</b><small>'+dstr(cur)+'</small></div><button data-a="pd" aria-label="Vorheriger Tag">‹</button><button data-a="nd" aria-label="Nächster Tag" '+(cur>=maxD?"disabled":"")+'>›</button></div>'+(nc?"":'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+dayBtn+gradeBtn+cartBtn+wkBtn+calBtn+'</div>')+'</header>';
+  return'<header class="top"><div class="dn"><button data-a="pd" aria-label="Vorheriger Tag">‹</button><div><b>'+lab(cur)+'</b><small>'+dstr(cur)+'</small></div><button data-a="nd" aria-label="Nächster Tag" '+(cur>=maxD?"disabled":"")+'>›</button></div>'+(nc?"":'<div class="tact">'+dayBtn+cartBtn+wkBtn+calBtn+'</div>')+'</header>';
 }
 
 function ring(left,t,g){var r=ruleOf(),c=2*Math.PI*84,q=Math.min(1,g?t/g:0),bad=left<0&&r==="under",okc=t>0&&reach(t);var subTxt=left<0?(r==="over"?"über Ziel ✓":"über Ziel"):(r==="over"?"fehlen noch":"übrig");return'<svg viewBox="0 0 200 200" width="230" height="230" role="img" aria-label="Kalorien"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="100" cy="100" r="84" fill="none" stroke="'+(bad?"var(--bad)":okc?"var(--ok)":"var(--accent)")+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-q)+'" transform="rotate(-90 100 100)"/><text x="100" y="104" text-anchor="middle" font-size="48" font-weight="800" fill="'+(bad?"var(--bad)":okc?"var(--ok)":"currentColor")+'">'+(left<0?"+":"")+fmt(Math.abs(left))+'</text><text x="100" y="128" text-anchor="middle" font-size="16" fill="var(--mu)">'+subTxt+'</text><text x="100" y="150" text-anchor="middle" font-size="13" fill="var(--mu)">'+fmt(t)+' / '+fmt(g)+' kcal</text></svg>'}
@@ -425,11 +424,8 @@ function vT(){
     h+='<div class="card" style="border-color:var(--accent);display:flex;align-items:center;justify-content:space-between;padding:12px 14px"><div><b>📊 Neuer Wochenrückblick</b><small class="mu" style="display:block">Deine Sonntag-Auswertung ist bereit</small></div><button class="sec" data-a="week" style="border-color:var(--accent)">Ansehen</button></div>';
   }
   var T=S.cfg.tabs||{};
-  var showGrades=!!T.n;
   var showShop=!!(M.shop&&T.l);
   var openShop=S.shop.filter(function(x){return !x.d});
-  var avGrades=S.grades.subjects.map(function(x){return savg(x,S.grades.level==="ober"?(S.grades.hj||1):0)}).filter(function(x){return x!=null});
-  var gAvg=avGrades.length?(avGrades.reduce(function(a,b){return a+b},0)/avGrades.length):null;
   var quickBtns='';
   var rNow=ruleOf(),tolNow=g.tol||10;
   var ruleBadge=rNow==="under"?"≤ "+fmt(g.kcal)+" kcal":rNow==="over"?"≥ "+fmt(g.kcal)+" kcal":fmt(Math.round(g.kcal*(1-tolNow/100)))+"–"+fmt(Math.round(g.kcal*(1+tolNow/100)))+" kcal";
@@ -440,7 +436,7 @@ function vT(){
   }var w7=periodMacroStats(7),wBar=(M.weekStats!==false)?'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="ml" style="margin-top:0"><span>Wochenüberblick (7d)</span><span>'+(w7.cnt?(fmt(w7.kcal)+' kcal · P '+fmt(w7.p)+'g · '+w7.trCount+'× Sport'):'Noch keine Daten')+'</span></div><div class="mb"><i style="width:'+Math.min(100,g.kcal?w7.kcal/g.kcal*100:0)+'%;background:var(--accent)"></i></div></div>':'';h+='<section class="card hc"><button class="edit" data-a="goz" aria-label="Ziele bearbeiten">'+PEN+'</button><div class="rg">'+ring(left,t.kcal,g.kcal)+'</div><div class="mc">'+[["KH",t.c,g.c,"var(--kh)"],["Protein",t.p,g.p,"var(--pr)"],["Fett",t.f,g.f,"var(--fa)"],["Ballast",t.fi,g.fi,"var(--fi)"]].map(function(x){return'<div>'+x[0]+'<div class="bar"><i style="width:'+Math.min(100,x[2]?x[1]/x[2]*100:0)+'%;background:'+x[3]+'"></i></div><b>'+fmt(x[1])+"/"+fmt(x[2])+'g</b></div>'}).join("")+'</div>'+wBar+nutDetails(t,g)+'</section>';
 
   /* Wasser */
-  h+='<div class="wt"><i style="width:'+Math.min(100,g.w?d.water/g.w*100:0)+'%"></i><span>💧 '+fmt(d.water)+' / '+fmt(g.w)+' ml</span><span style="display:flex;gap:6px"><button data-a="wa" data-v="-250" aria-label="250 ml weniger">−</button><button data-a="wa" data-v="250" aria-label="250 ml mehr">+</button></span></div><div class="g" style="margin:-4px 0 12px"><input id="wc" type="number" inputmode="numeric" placeholder="Eigene Menge in ml" aria-label="Wassermenge in ml"><span style="display:flex;gap:8px"><button class="sec" data-a="wc" data-v="-1" style="flex:1">Entfernen</button><button class="sec" data-a="wc" data-v="1" style="flex:1;border-color:var(--pr)">Hinzufügen</button></span></div>';
+  h+='<div class="wt"><i style="width:'+Math.min(100,g.w?d.water/g.w*100:0)+'%"></i><span>💧 '+fmt(d.water)+' / '+fmt(g.w)+' ml</span><span style="display:flex;gap:6px"><button data-a="wa" data-v="-250" aria-label="250 ml weniger">−</button><button data-a="wa" data-v="250" aria-label="250 ml mehr">+</button></span></div><div class="g" style="margin:-4px 0 12px"><input id="wc" type="number" inputmode="numeric" placeholder="Eigene Menge in ml" aria-label="Wassermenge in ml"><span style="display:flex;gap:8px"><button class="sec" data-a="wc" data-v="-1" style="flex:1">Entfernen</button><button class="sec" data-a="wc" data-v="1" style="flex:1;border-color:rgba(242,107,58,.5);background:rgba(242,107,58,.12)">Hinzufügen</button></span></div>';
   h+='<div class="wq" role="group" aria-label="Wasser schnell hinzufügen"><button type="button" data-a="wq" data-v="250"><b>+250 ml</b><small>Glas</small></button><button type="button" data-a="wq" data-v="500"><b>+500 ml</b><small>Flasche</small></button>'+(window._lastWq&&window._lastWq.d===cur?'<button type="button" data-a="wqundo" class="undo" aria-label="Letzte Wasser-Eingabe rückgängig"><b>↺</b><small>'+fmt(window._lastWq.v)+' ml</small></button>':'')+'</div>';
 
   /* Optional: Schritte */
@@ -832,125 +828,6 @@ function recByKind(kind,key){
   return savedRecs().filter(function(x){return x.id===key})[0];
 }
 
-/* Noten (Screenshot 2: Notan Look + Klausur-Countdown + Abi-Rechner) */
-function savg(sj,hj){var G=S.grades,it=sj.items.filter(function(x){return x.lv===G.level&&(G.level!=="ober"||!hj||x.h===hj)});if(!it.length)return null;
-var K=it.filter(function(x){return x.t==="K"}),O=it.filter(function(x){return x.t!=="K"}),m=function(a){return a.reduce(function(s,x){return s+x.v},0)/a.length},wk=(G.wk==null?50:G.wk)/100;
-return K.length&&O.length?wk*m(K)+(1-wk)*m(O):m(it)}
-function f1(n){return n.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})}
-function gradeCol(v,ob){
-  if(v==null)return"#3F3F46";
-  if(ob)return v>=11?"#65A30D":v>=7?"#CA8A04":v>=5?"#EA580C":"#DC2626";
-  return v<=2.4?"#65A30D":v<=3.4?"#CA8A04":v<=4.4?"#EA580C":"#DC2626";
-}
-function subIcon(n){
-  var s=n.toLowerCase();
-  if(s.indexOf("musik")>=0)return"🎵";
-  if(s.indexOf("sport")>=0)return"🏋️";
-  if(s.indexOf("wirt")>=0||s.indexOf("pw")>=0||s.indexOf("soz")>=0)return"💲";
-  if(s.indexOf("mathe")>=0)return"📐";
-  if(s.indexOf("bio")>=0)return"🧬";
-  if(s.indexOf("chem")>=0)return"🧪";
-  if(s.indexOf("phys")>=0)return"⚛️";
-  if(s.indexOf("info")>=0)return"💻";
-  if(s.indexOf("gesch")>=0)return"🏛️";
-  if(s.indexOf("kunst")>=0)return"🎨";
-  if(s.indexOf("deutsch")>=0||s.indexOf("engl")>=0||s.indexOf("span")>=0||s.indexOf("franz")>=0||s.indexOf("lat")>=0)return"💬";
-  return"📘";
-}
-function upcomingExams(){
-  var list=[];
-  Object.keys(S.entries).forEach(function(k){
-    if(k>=today)(S.entries[k]||[]).forEach(function(e){
-      if(/klausur|arbeit|test|prüfung|abi/i.test(e.t)){
-        var diff=Math.round((pd(k)-pd(today))/86400000);
-        list.push({d:k,t:e.t,inDays:diff});
-      }
-    });
-  });
-  return list.sort(function(a,b){return a.d.localeCompare(b.d)});
-}
-function gSort(arr,ob,key){return arr.slice().sort(function(a,b){var x=key(a),y=key(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return ob?y-x:x-y})}
-function gBack(lbl,act){return'<button type="button" class="gback" data-a="'+act+'" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'+lbl+'</button>'}
-function vNsub(sj){
-  var G=S.grades,ob=G.level==="ober",TN={K:"Klausur",M:"Mündlich",S:"Sonstiges"},gt=window._gT||"M";
-  var all=sj.items.filter(function(y){return y.lv===G.level});
-  var a=savg(sj,0);
-  var h='<div class="sh" style="margin:6px 0 10px">'+gBack("Noten","gback")+'<b style="font-size:20px;flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(sj.n)+'</b><span style="width:70px"></span></div>';
-  h+='<div style="text-align:center;margin:0 0 12px"><div class="notan-ring" style="background:'+gradeCol(a,ob)+'">'+(a==null?"–":f1(a))+'</div><span class="mu">'+all.length+' '+(all.length===1?"Note":"Noten")+(ob?" · Punkte":"")+'</span></div>';
-  h+='<section class="card"><b>Note eintragen</b><div class="gtype" role="radiogroup" aria-label="Art der Note">'+[["M","Mündlich"],["K","Klausur"],["S","Sonstiges"]].map(function(o){return'<button type="button" role="radio" aria-checked="'+(gt===o[0])+'" class="'+(gt===o[0]?"on":"")+'" data-a="gtype" data-v="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div><div class="g" style="margin-top:10px"><input id="gv" type="number" step="any" inputmode="decimal" placeholder="'+(ob?"Punkte 0–15":"Note 1–6")+'" aria-label="Wert">'+(ob?'<select id="gh" aria-label="Halbjahr">'+[1,2,3,4].map(function(x){return'<option value="'+x+'"'+(x===(G.hj>=1&&G.hj<=4?G.hj:1)?" selected":"")+'>'+x+'. Halbjahr</option>'}).join("")+'</select>':'<button class="pri" data-a="gag" style="min-height:46px">Speichern</button>')+'</div>'+(ob?'<button class="pri" data-a="gag" style="margin-top:8px;width:100%">Speichern</button>':'')+'<p class="err" id="ge"></p></section>';
-  h+='<section class="card"><b>Alle Noten</b><p class="mu" style="margin:2px 0 8px">Beste zuerst.</p>';
-  if(!all.length)h+='<p class="mu">Noch keine Noten in diesem Fach.</p>';
-  gSort(all,ob,function(y){return +y.v}).forEach(function(y){
-    h+='<div class="mit"><span class="nbadge '+(y.t==="K"?"k":"")+'" style="font-size:15px;padding:3px 9px">'+y.v+'</span><span class="mn" style="margin-left:8px">'+TN[y.t]+'<small>'+(y.d?dstr(y.d):"")+(ob&&y.h?" · "+y.h+". Halbjahr":"")+'</small></span><button type="button" class="mx" data-a="gdg" data-s="'+sj.id+'" data-v="'+y.id+'" aria-label="Note '+y.v+' löschen">×</button></div>';
-  });
-  return h+'</section>';
-}
-function vNman(){
-  var G=S.grades,h='<div class="sh" style="margin:6px 0 10px">'+gBack("Noten","gback")+'<b style="font-size:20px">Fächerliste</b><span style="width:70px"></span></div>';
-  h+='<section class="card"><b>Fach hinzufügen</b><div class="g" style="margin-top:10px"><input id="gs" placeholder="Fach, z. B. Mathe" enterkeyhint="done"><button class="sec" data-a="gas">Hinzufügen</button></div></section>';
-  h+='<section class="card"><b>Deine Fächer ('+G.subjects.length+')</b>';
-  if(!G.subjects.length)h+='<p class="mu" style="margin:6px 0 0">Noch keine Fächer. Lege oben dein erstes Fach an.</p>';
-  G.subjects.forEach(function(x){var n=x.items.length;h+='<div class="mit"><div class="notan-ic" style="width:34px;height:34px;margin-right:8px">'+subIcon(x.n)+'</div><span class="mn">'+esc(x.n)+'<small>'+n+' '+(n===1?"Note":"Noten")+'</small></span><button type="button" class="mx" data-a="gds" data-v="'+x.id+'" aria-label="Fach '+esc(x.n)+' löschen">×</button></div>'});
-  h+='</section><section class="card"><label class="mu" for="gwk" style="display:block">Klausuranteil in %</label><input id="gwk" type="number" inputmode="numeric" value="'+(G.wk==null?50:G.wk)+'"><p class="mu" style="margin:6px 0 0">Wie stark Klausuren im Fachschnitt zählen (Rest = mündlich &amp; sonstiges).</p></section>';
-  return h;
-}
-function vN(){
-  var G=S.grades,ob=G.level==="ober",hj=ob?(G.hj==null?1:G.hj):0;
-  if(window._gMan)return vNman();
-  if(window._gSub){var sjo=G.subjects.filter(function(x){return String(x.id)===String(window._gSub)})[0];if(sjo)return vNsub(sjo);window._gSub=null}
-  var h='<div class="sh" style="margin:6px 0 10px"><div style="display:flex;align-items:center;gap:8px"><span style="color:var(--accent);font-size:24px;font-weight:800">Ø</span><b style="font-size:24px">Noten</b></div><div class="chips" style="margin:0"><button data-a="gl" data-v="unter" class="'+(ob?"":"on")+'" style="min-height:34px;padding:0 10px;font-size:12px">1–6</button><button data-a="gl" data-v="ober" class="'+(ob?"on":"")+'" style="min-height:34px;padding:0 10px;font-size:12px">0–15</button></div></div>';
-
-  /* Klausur-Countdown aus dem Kalender */
-  var exs=upcomingExams();
-  if(exs.length){
-    h+='<section class="card" style="padding:12px 14px"><b style="font-size:14px">⏳ Klausur-Countdown (aus Kalender)</b>';
-    exs.slice(0,3).forEach(function(x){
-      h+='<div class="row" style="margin:6px 0 0;background:var(--bg)"><span>'+esc(x.t)+'<small>'+dstr(x.d)+'</small></span><b style="color:var(--ok)">'+(x.inDays===0?"Heute!":x.inDays===1?"Morgen":"in "+x.inDays+" Tagen")+'</b></div>';
-    });
-    h+='</section>';
-  }
-
-  /* Abi-Rechner Ansicht (hj === 5) */
-  if(ob&&hj===5){
-    var A=G.abi||{};
-    var selOpt=function(val){return'<option value="">– Fach wählen –</option>'+G.subjects.map(function(s){return'<option value="'+s.id+'"'+(String(s.id)===String(val)?" selected":"")+'>'+esc(s.n)+'</option>'}).join("")};
-    var getSubAvg=function(id){var s=G.subjects.filter(function(x){return String(x.id)===String(id)})[0];return s?savg(s,0):null};
-    var p1=getSubAvg(A.lk1),p2=getSubAvg(A.lk2),p3=getSubAvg(A.p3),p4=getSubAvg(A.p4),p5=getSubAvg(A.p5);
-    var allAvgs=G.subjects.map(function(s){return savg(s,0)}).filter(function(v){return v!=null});
-    var meanAll=allAvgs.length?allAvgs.reduce(function(a,b){return a+b},0)/allAvgs.length:0;
-    var block1=Math.round(meanAll*40);
-    var pList=[p1,p2,p3,p4,p5].filter(function(v){return v!=null});
-    var block2=pList.length?Math.round((pList.reduce(function(a,b){return a+b},0)/pList.length)*20):0;
-    var abiPts=block1+block2;
-    var abiGrade=abiPts>=300?Math.max(1.0,Math.min(4.0,17/3 - abiPts/180)):null;
-
-    h+='<section class="card" style="text-align:center"><div class="notan-ring" style="background:'+(abiPts>=300?"#65A30D":"#3F3F46")+'">'+(abiGrade?f1(abiGrade):"–")+'</div><b>Voraussichtlicher Abischnitt</b><p class="mu" style="margin:4px 0 0">Geschätzt: '+abiPts+' / 900 Punkte (Block I: ~'+block1+' · Block II: ~'+block2+')</p></section>';
-    h+='<section class="card"><b>Prüfungsfächer festlegen</b><p class="mu" style="margin:4px 0 10px">Berechnet aus deinen bisherigen Halbjahres-Schnitten.</p>';
-    [["lk1","1. Leistungskurs (LK1)"],["lk2","2. Leistungskurs (LK2)"],["p3","3. Prüfungsfach (schriftl.)"],["p4","4. Prüfungsfach (mündl.)"],["p5","5. Prüfungskomponente"]].forEach(function(x){
-      h+='<label class="mu" style="display:block;margin-top:6px">'+x[1]+'</label><select data-abi="'+x[0]+'">'+selOpt(A[x[0]])+'</select>';
-    });
-    h+='</section>';
-  } else {
-    var av=G.subjects.map(function(x){return savg(x,hj)}).filter(function(x){return x!=null}),tot=av.length?av.reduce(function(a,b){return a+b},0)/av.length:null;
-    h+='<div style="text-align:center;margin:6px 0 16px"><div class="notan-ring" style="background:'+gradeCol(tot,ob)+'">'+(tot==null?"–":f1(tot))+'</div><b style="font-size:20px">'+(ob?(hj?hj+". Halbjahr":"Alle Halbjahre"):"Gesamtschnitt")+'</b>'+(ob&&tot!=null?'<div class="mu">Punkte · ≈ Note '+f1(Math.max(1,(17-tot)/3))+'</div>':'')+'</div>';
-
-    /* Fächer: beste oben, schlechteste unten */
-    gSort(G.subjects,ob,function(x){return savg(x,hj)}).forEach(function(x){
-      var a=savg(x,hj),it=gSort(x.items.filter(function(y){return y.lv===G.level&&(!ob||!hj||y.h===hj)}),ob,function(y){return +y.v});
-      h+='<button type="button" class="notan-row" data-a="gopen" data-v="'+x.id+'" aria-label="'+esc(x.n)+' öffnen"><div class="notan-ic">'+subIcon(x.n)+'</div><div class="notan-mid"><b style="font-size:17px;display:block">'+esc(x.n)+'</b><div class="notan-badges">'+(it.length?it.map(function(y){return'<span class="nbadge '+(y.t==="K"?"k":"")+'">'+y.v+'</span>'}).join(""):'<span class="mu" style="font-size:12px">Keine Noten – tippen zum Eintragen</span>')+'</div></div><div class="notan-avg" style="background:'+gradeCol(a,ob)+'">'+(a==null?"–":f1(a))+'</div></button>';
-    });
-    if(!G.subjects.length)h+='<section class="card"><p class="mu" style="margin:0">Noch keine Fächer. Öffne unten die Fächerliste und lege deine Fächer an.</p></section>';
-    h+='<button type="button" class="gman" data-a="gmanopen"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Fächerliste</span><i>'+G.subjects.length+'</i></button>';
-  }
-
-  if(ob){
-    h+='<div class="notan-bar">'+[[1,"1. HJ"],[2,"2. HJ"],[3,"3. HJ"],[4,"4. HJ"],[5,"Abi"]].map(function(x){
-      return'<button data-a="ghj" data-v="'+x[0]+'" class="'+(hj===x[0]?"on":"")+'"><span class="notan-dot"></span>'+x[1]+'</button>';
-    }).join("")+'</div>';
-  }
-  return h;
-}
-
 /* Neuer Tab: Life (Gewohnheiten, Aufgaben & Einkaufsliste) */
 
 /* To-do: Unterlisten & Wiederholungen */
@@ -1323,7 +1200,7 @@ function syncLifeTabAuto(){
     S.cfg.tabs.l=false;
   }
 }
-function tabsCard(){var T=S.cfg.tabs;return'<section class="card"><div class="sh"><b>🧭 Navigation (Tabs unten)</b><span class="vit-badge">Tabs</span></div><p class="mu" style="margin:6px 0 8px">Home und Einstellungen sind immer sichtbar. Sind alle Life-Bereiche aus, blendet sich Life automatisch aus.</p>'+[["w","🏋️ Training"],["v","📈 Fortschritt"],["r","🍳 Rezepte"],["n","📊 Noten"],["l","🌿 Life (Gewohnheiten, Aufgaben, Einkauf)"],["b","💳 Budget & Ausgaben"]].map(function(x){return sw("tab",x[0],x[1],T[x[0]])}).join("")+'</section>'}
+function tabsCard(){var T=S.cfg.tabs;return'<section class="card"><div class="sh"><b>🧭 Navigation (Tabs unten)</b><span class="vit-badge">Tabs</span></div><p class="mu" style="margin:6px 0 8px">Home und Einstellungen sind immer sichtbar. Sind alle Life-Bereiche aus, blendet sich Life automatisch aus.</p>'+[["w","🏋️ Training"],["v","📈 Fortschritt"],["r","🍳 Rezepte"],["l","🌿 Life (Gewohnheiten, Aufgaben, Einkauf)"],["b","💳 Budget & Ausgaben"]].map(function(x){return sw("tab",x[0],x[1],T[x[0]])}).join("")+'</section>'}
 function modsCard(){var M=S.cfg.mods;return'<section class="card"><div class="sh"><b>🧩 Bereiche &amp; Module</b><span class="rmpill">An / Aus</span></div><p class="mu" style="margin:6px 0 8px">Schalte einzelne Bereiche für Home, Fortschritt und Life gezielt ein oder aus.</p>'+[
   ["supps","💊 Supplemente im Home"],
   ["weekly","📊 Wochenrückblick (Sonntag-Auswertung, Symbol oben)"],
@@ -1399,7 +1276,6 @@ var TB=[
   ["w","Training",'<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>'],
   ["v","Fortschritt",'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'],
   ["r","Rezepte",'<path d="M3 12h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>'],
-  ["n","Noten",'<path d="M4 19h16M7 15V9m5 6V5m5 10v-4"/>'],
   ["l","Life",'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
   ["b","Budget",'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'],
   ["z","Einst.",'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']
@@ -1416,9 +1292,13 @@ function refreshOfflineStatus(){
   var pers=persistOk===true?"ja":persistOk===false?"nein (Browser entscheidet)":"unbekannt";
   el.textContent="Netz: "+netTxt+" · Offline-Cache: "+(swOn?"aktiv":"nicht aktiv (braucht HTTPS-Hosting mit sw.js neben der Datei)")+" · Speicher geschützt: "+pers+" · Daten: ~"+kb+" KB";
 }
-var _rv=null;
-function render(){syncLifeTabAuto();var T=S.cfg.tabs||{};if(view!=="t"&&view!=="z"&&T[view]===false)view="t";applyRoutinesForDate(cur);renderTabs();var fn=({t:vT,v:vV,w:vW,r:vR,z:vZ,n:vN,l:vL,b:vB})[view]||vT;$("app").innerHTML=fn();hydratePhotos();refreshOfflineStatus();try{refreshBakStatus()}catch(e){}if(_rv!==view){window.scrollTo(0,0);_rv=view}}
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){view=b.dataset.v;zOpen=false;render()}});
+document.addEventListener("keydown",function(e){if(e.key==="Tab")document.body.classList.add("kbd")});document.addEventListener("pointerdown",function(){document.body.classList.remove("kbd")});
+var _rv=null,_dOpen={};
+function dKey(d){var sm=d.querySelector(":scope>summary");return view+"|"+(sm?sm.textContent.replace(/\s+/g," ").trim().replace(/[^A-Za-zÄÖÜäöüß]+/g,""):"")}
+function restoreDetails(){var l=document.querySelectorAll("#app details");for(var i=0;i<l.length;i++){var k=dKey(l[i]);if(Object.prototype.hasOwnProperty.call(_dOpen,k))l[i].open=_dOpen[k]}}
+$("app").addEventListener("toggle",function(e){var d=e.target;if(d&&d.tagName==="DETAILS")_dOpen[dKey(d)]=d.open},true);
+function render(){syncLifeTabAuto();var T=S.cfg.tabs||{};if(view!=="t"&&view!=="z"&&T[view]===false)view="t";applyRoutinesForDate(cur);renderTabs();var fn=({t:vT,v:vV,w:vW,r:vR,z:vZ,l:vL,b:vB})[view]||vT;var _y=window.scrollY,_same=(_rv===view);if(_same){var _l=document.querySelectorAll("#app details");for(var _i=0;_i<_l.length;_i++)_dOpen[dKey(_l[_i])]=_l[_i].open}$("app").innerHTML=fn();restoreDetails();hydratePhotos();refreshOfflineStatus();try{refreshBakStatus()}catch(e){}if(!_same){window.scrollTo(0,0);_rv=view;var ap=$("app");ap.classList.remove("vin");void ap.offsetWidth;ap.classList.add("vin")}else if(Math.abs(window.scrollY-_y)>1){window.scrollTo(0,_y)}}
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){if(view===b.dataset.v){window.scrollTo({top:0,behavior:"smooth"});return}view=b.dataset.v;zOpen=false;_dOpen={};render()}});
 function syncGoalMode(recalcMacros){
   var g=S.goals,m=Math.max(0,parseFloat(g.maint)||0);
   if(g.mode==="Diät"){
@@ -1563,8 +1443,6 @@ if(t.id==="maint"){
   }
   return;
 }
-if(t.id==="gwk"){S.grades.wk=Math.min(100,Math.max(0,parseFloat(t.value)||0));save();render();return}
-if(t.dataset.abi){S.grades.abi[t.dataset.abi]=t.value;save();render();return}
 if(t.id==="impf"){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importAll(r.result).catch(function(){showToast("Fehler beim Lesen der Backup-Datei.",true)})};r.readAsText(f);t.value="";return}
 if(t.dataset.lib!=null){var lx=S.exercises[+t.dataset.lib],lf=t.dataset.lf;if(lx){lx[lf]=lf==="n"?t.value:(parseFloat(t.value)||0);save()}return}
 if(t.dataset.pn!=null){S.plans[+t.dataset.pn].n=t.value;save();return}
@@ -1596,22 +1474,11 @@ else if(a==="akd"){if(S.ai&&S.ai.k)delete S.ai.k[S.ai.provider||"gemini"];if(!wi
 else if(a==="mt"){var mm=S.ui.m=S.ui.m||{};mm[v]=((mm[v]||0)+1)%3;save()}
 else if(a==="rule"){S.goals.rule=v;save()}
 else if(a==="sw"){if(b.dataset.t==="tab"){if(v==="l"&&!S.cfg.tabs.l&&!S.cfg.mods.habits&&!S.cfg.mods.tasks&&!S.cfg.mods.shop&&!S.cfg.mods.todo){S.cfg.mods.todo=true;S.cfg.tabs.l=true;}else{S.cfg.tabs[v]=!S.cfg.tabs[v];}}else if(b.dataset.t==="mod"){S.cfg.mods[v]=(S.cfg.mods[v]===false)?true:!S.cfg.mods[v];syncLifeTabAuto();}else{S.cfg[v]=!S.cfg[v];}save()}
-else if(a==="gl"){S.grades.level=v;if(v==="ober"&&!S.grades.hj)S.grades.hj=1;save()}
-else if(a==="ghj"){S.grades.hj=+v;save()}
-else if(a==="gas"){var gn=$("gs").value.trim();if(!gn){$("gs").focus();return}S.grades.subjects.push({id:Date.now(),n:gn,items:[]});save()}
-else if(a==="gopen"){_rv=null;window._gSub=v;window._gMan=false;window._gT="M"}
-else if(a==="gmanopen"){_rv=null;window._gMan=true}
-else if(a==="gback"){_rv=null;if(window._gMan)window._gMan=false;else window._gSub=null}
-else if(a==="gtype"){window._gT=v;var gb=b.parentNode.querySelectorAll("button");for(var gi=0;gi<gb.length;gi++){var on=gb[gi]===b;gb[gi].classList.toggle("on",on);gb[gi].setAttribute("aria-checked",on)}return}
-else if(a==="gag"){var G=S.grades,ob2=G.level==="ober",sj2=G.subjects.filter(function(x){return String(x.id)===String(window._gSub)})[0],gv=parseFloat($("gv").value);if(!sj2)return;if(!(ob2?gv>=0&&gv<=15:gv>=1&&gv<=6)){$("ge").textContent=ob2?"Gib Punkte von 0 bis 15 ein.":"Gib eine Note von 1 bis 6 ein.";return}
-sj2.items.push({id:Date.now(),v:ob2?Math.round(gv):gv,t:window._gT||"M",h:ob2?+$("gh").value:0,lv:G.level,d:today});G.ls=sj2.id;save()}
-else if(a==="gdg"){var sj=S.grades.subjects.filter(function(x){return String(x.id)===b.dataset.s})[0];if(sj)sj.items=sj.items.filter(function(x){return String(x.id)!==v});save()}
-else if(a==="gds"){var gsx=S.grades.subjects.filter(function(x){return String(x.id)===v})[0];if(gsx&&gsx.items.length&&!window.confirm("Fach „"+gsx.n+"“ mit "+gsx.items.length+" Noten wirklich löschen?"))return;S.grades.subjects=S.grades.subjects.filter(function(x){return String(x.id)!==v});save()}
 else if(a==="ep"){EP=S.plans[+v].id}
 else if(a==="sv2"){var q2=S.plans[+v],pc=b.closest("section"),ni=pc.querySelector("[data-pn]");if(ni.value.trim())q2.n=ni.value.trim();pc.querySelectorAll("[data-f]").forEach(function(el){var ex=q2.ex[+el.dataset.e],f=el.dataset.f;if(ex)ex[f]=f==="n"?el.value:f==="u"?el.checked:(parseFloat(el.value)||0)});q2.ex=q2.ex.filter(function(x){return String(x.n).trim()});EP=null;save()}
 else if(a==="adel"){wr(cur).acts=(day(cur).acts||[]).filter(function(x){return String(x.id)!==v});save()}
 else if(a==="wc"){var xw=parseFloat($("wc").value);if(!(xw>0)){$("wc").focus();return}var dw=wr(cur);dw.water=Math.max(0,dw.water+xw*+v);save()}
-else if(a==="gon"){if(S.cfg.tabs.n){view="n";window._gSub=null;window._gMan=false}else showToast("Noten sind in den Einstellungen deaktiviert.",true)}else if(a==="goz"){view="z";zOpen=true}
+else if(a==="goz"){view="z";zOpen=true}
 else if(a==="gol"){if(S.cfg.tabs.l)view="l";else showToast("Life & Einkaufsliste sind in den Einstellungen deaktiviert.",true)}
 else if(a==="cpmeal"){openCopyMealDialog(v);return}
 else if(a==="mtog"){var mo2=(S.ui.mo=S.ui.mo||{});mo2[v]=!mo2[v];save()}
