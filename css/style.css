@@ -266,3 +266,9 @@ button.notan-row{width:100%;text-align:left;color:inherit;font:inherit}
 .scomp .scamt{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px}
 .scaddb{width:100%;min-height:40px;font-size:13px}
 .scpre{display:flex;flex-wrap:wrap;gap:6px}.scpre button{min-height:36px;font-size:12.5px;padding:0 12px}
+
+/* Dialog: Mahlzeit von einem frei wählbaren Datum übernehmen */
+#copyMealDialog{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--card);color:var(--text);max-width:calc(100vw - 32px);box-shadow:0 18px 60px #0005}
+#copyMealDialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+#copyMealDialog .card{background:var(--card);color:var(--text);border-radius:20px}
+#copyMealDialog input,#copyMealDialog select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;min-height:44px}
