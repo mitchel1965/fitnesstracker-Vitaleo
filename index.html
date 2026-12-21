@@ -73,12 +73,18 @@
 <div id="spane_manual" hidden>
   <div class="fbox">
     <b style="font-size:14px;color:var(--o);display:flex;align-items:center;gap:6px"><svg class="ttl-ic" viewBox="0 0 24 24"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>KI-Schätzung</b>
-    <input id="desc" placeholder="z. B. Haferbrei mit Banane" aria-label="Beschreibung" style="margin-top:8px">
+    <div id="ai_chatlog" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;margin:8px 0"></div>
+    <textarea id="desc" rows="2" placeholder="Was hast du gegessen? Beschreibe Gericht, Menge oder Besonderheiten …" aria-label="Beschreibung" style="margin-top:8px"></textarea>
     <div class="g" style="margin-top:8px">
-      <button class="sec fbtn" id="photoBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Foto wählen</button>
+      <button class="sec fbtn" id="photoBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Bilder hinzufügen</button>
       <button class="sec fbtn solid" id="aiGo" type="button"><svg viewBox="0 0 24 24"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>KI schätzen</button>
     </div>
-    <input id="photo" type="file" accept="image/*" hidden>
+    <input id="photo" type="file" accept="image/*" multiple hidden>
+    <div id="ai_followup" hidden style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)">
+      <b id="ai_question"></b><div id="ai_options" class="chips" style="margin:8px 0"></div>
+      <input id="ai_answer" placeholder="Deine Antwort oder „weiß ich nicht“">
+      <button class="pri" id="ai_reply" type="button" style="margin-top:8px">Antwort senden &amp; genauer schätzen</button>
+    </div>
     <p class="err" id="msg2" role="status" style="margin-bottom:0"></p>
   </div>
   <input id="fn" list="plist" placeholder="Produktname *" aria-label="Name" style="margin-top:12px"><datalist id="plist"></datalist>
