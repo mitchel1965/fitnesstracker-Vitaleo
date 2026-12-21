@@ -50,7 +50,7 @@ function nutOf(k){for(var i=0;i<NUT.length;i++)if(NUT[i][0]===k)return NUT[i];re
 function nutUnit(k){var n=nutOf(k);return n?n[2]:"g"}
 function nutGoals(){var o={};NUT.forEach(function(x){o[x[0]]=x[3]});o.creatine=5;return o}
 function fmtN(n,d){return(+n||0).toLocaleString("de-DE",{minimumFractionDigits:0,maximumFractionDigits:d||0})}
-function defaultState(){return{goals:Object.assign(nutGoals(),{kcal:2200,p:150,c:250,f:70,fi:30,su:50,sa:6,w:3000,steps:10000,mode:"Individuell",maint:2500}),products:{},combos:[],days:{},supps:["Kreatin","Vitamin D"],suppDoses:{"Kreatin":{v:5,u:"g"},"Vitamin D":{v:20,u:"µg"}},suppMap:{"Kreatin":{k:"creatine",f:1},"Vitamin D":{k:"vitd",f:1}},body:{},plans:[],habits:[],tasks:[],shop:[],budget:[]}}
+function defaultState(){return{goals:Object.assign(nutGoals(),{kcal:2200,p:150,c:250,f:70,fi:30,su:50,sa:6,w:3000,steps:10000,mode:"Individuell",maint:2500}),products:{},combos:[],days:{},exercises:[],supps:["Kreatin","Vitamin D"],suppDoses:{"Kreatin":{v:5,u:"g"},"Vitamin D":{v:20,u:"µg"}},suppMap:{"Kreatin":{k:"creatine",f:1},"Vitamin D":{k:"vitd",f:1}},body:{},plans:[],habits:[],tasks:[],shop:[],budget:[]}}
 var S=defaultState();
 
 /* Sicherheit: Felder, die ungeprüft ins HTML gelangen (IDs, Zahlen, Einheiten), von HTML-Sonderzeichen befreien.
@@ -198,6 +198,7 @@ function mergeState(base,inc){
   out.suppComp=Object.assign({},base.suppComp||{},inc.suppComp||{});
   out.body=Object.assign({},base.body||{},inc.body||{});
   out.plans=Array.isArray(inc.plans)?inc.plans:(base.plans||[]);
+  out.exercises=Array.isArray(inc.exercises)?inc.exercises:(base.exercises||[]);
   out.habits=Array.isArray(inc.habits)?inc.habits:(base.habits||[]);
   out.tasks=Array.isArray(inc.tasks)?inc.tasks:(base.tasks||[]);
   out.shop=Array.isArray(inc.shop)?inc.shop:(base.shop||[]);
@@ -504,7 +505,7 @@ S.plans.forEach(function(q,i){
 if(EP!==q.id){h+='<section class="card"><div class="sh"><b style="font-size:17px">'+esc(q.n)+'</b><button class="edit" style="position:static" data-a="ep" data-v="'+i+'" aria-label="Trainingstag bearbeiten">'+PEN+'</button></div>'+(q.ex.length?q.ex.map(function(x){return'<div class="row" style="margin:8px 0 0"><span>'+esc(x.n||"Übung")+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join(""):'<p class="mu">Noch keine Übungen. Tippe auf den Stift, um welche hinzuzufügen.</p>')+'</section>';return}
 h+='<section class="card" style="border-color:var(--accent)"><input data-pn="'+i+'" value="'+esc(q.n)+'" aria-label="Name des Trainingstags" style="font-weight:700;margin-bottom:10px">';
 q.ex.forEach(function(x,j){var a='data-p="'+i+'" data-e="'+j+'"';h+='<div class="ex"><input class="n" '+a+' data-f="n" value="'+esc(x.n)+'" placeholder="Übung" aria-label="Übung"><button data-a="de" data-p="'+i+'" data-v="'+j+'" aria-label="Übung löschen">×</button><div><label>Sätze</label><input '+a+' data-f="s" type="number" inputmode="numeric" value="'+x.s+'"></div><div><label>Wdh.</label><input '+a+' data-f="r" type="number" inputmode="numeric" value="'+x.r+'"></div><div><label>kg</label><input '+a+' data-f="w" type="number" inputmode="decimal" value="'+x.w+'"></div><label class="chk" style="grid-column:1/5;min-height:36px"><input type="checkbox" '+a+' data-f="u"'+(x.u?" checked":"")+'> Einseitig (je Seite)</label></div>'});
-h+='<button class="sec" data-a="ae" data-v="'+i+'" style="width:100%">+ Übung</button><div class="two"><button class="sec" data-a="dp" data-v="'+i+'">Tag löschen</button><button class="pri" data-a="sv2" data-v="'+i+'" style="min-height:46px">Tag speichern</button></div></section>'});
+h+='<div class="g" style="margin-top:8px"><select id="lib_plan_'+i+'"><option value="">Übung aus Bibliothek wählen …</option>'+(S.exercises||[]).map(function(x,j){return'<option value="'+j+'">'+esc(x.n)+'</option>'}).join('')+'</select><button class="sec" data-a="addlibplan" data-v="'+i+'">Hinzufügen</button></div><button class="sec" data-a="ae" data-v="'+i+'" style="width:100%">+ Eigene Übung</button><div class="two"><button class="sec" data-a="dp" data-v="'+i+'">Tag löschen</button><button class="pri" data-a="sv2" data-v="'+i+'" style="min-height:46px">Tag speichern</button></div></section>'});
 return h}
 function vW(){var acts=day(cur).acts||[],kc=acts.reduce(function(a,x){return a+(x.kcal||0)},0),mi=acts.reduce(function(a,x){return a+(x.dur||0)},0);
 var h=top(1)+'<h1 class="ttl" style="margin:2px 0 12px">Training</h1><section class="card hc"><div class="rg" style="margin:6px 0 10px"><div style="text-align:center"><div style="font-size:52px;font-weight:800;line-height:1">🔥 '+fmt(kc)+'</div><div class="rmacros" style="justify-content:center;margin-top:10px"><span class="rmpill">⏱️ '+fmt(mi)+' min</span><span class="rmpill p">🏋️ '+acts.length+' Einheiten</span></div></div></div></section>';
@@ -515,7 +516,7 @@ var pg=prog(),names=Object.keys(pg).sort(function(a,b){return pg[b][pg[b].length
 h+='<h2 style="font-size:18px;margin:22px 0 10px">Übungen &amp; Progression</h2>';
 if(!names.length)h+='<p class="mu">Sobald du Krafttraining einträgst, siehst du hier alle Übungen mit Gewicht, Sätzen und Wiederholungen.</p>';
 names.forEach(function(n){var l=pg[n],z=l[l.length-1],best=Math.max.apply(0,l.map(function(x){return x.w})),dw=Math.round((z.w-l[0].w)*10)/10;
-h+='<details class="card" style="padding:12px 14px;margin-bottom:8px"><summary style="color:var(--ink);margin:0"><b>'+esc(n)+'</b> · '+z.s+' × '+z.r+(z.u?' je Seite':'')+' · '+z.w+' kg<br><span class="mu">Bestwert '+best+' kg'+(l.length>1?" · "+(dw>=0?"+":"")+dw+" kg seit Start":"")+'</span></summary>'+l.slice(-10).reverse().map(function(x){return'<div class="row" style="margin:6px 0 0"><span>'+dstr(x.d)+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join("")+'</details>'});
+h+='<details class="card" style="padding:12px 14px;margin-bottom:8px"><summary style="color:var(--ink);margin:0"><b>'+esc(n)+'</b> · '+z.s+' × '+z.r+(z.u?' je Seite':'')+' · '+z.w+' kg<br><span class="mu">Bestwert '+best+' kg'+(l.length>1?" · "+(dw>=0?"+":"")+dw+" kg seit Start":"")+'</span></summary>'+l.slice(-10).reverse().map(function(x){return'<div class="row" style="margin:6px 0 0"><span>'+dstr(x.d)+'</span><b>'+x.s+' × '+x.r+(x.u?' je Seite':'')+' · '+x.w+' kg</b></div>'}).join("")+'<button class="sec" data-a="improve" data-v="'+encodeURIComponent(n)+'" style="margin-top:8px;width:100%">↗ Verbesserung speichern</button></details>'});
 return h+'<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px"><small class="mu">Trainingstage (Vorlagen) und Routinen verwaltest du in den Einstellungen. Hier fügst du mit „+“ einen Trainingstag nur für diesen Tag hinzu und kannst ihn für heute anpassen.</small><button class="sec" data-a="goz" style="min-height:34px;padding:0 10px;font-size:12px;flex-shrink:0">Einstellungen</button></div>'}
 
 /* Fortschritt (Screenshot 3: Woche/Monat/Alle, Aktuell, Veränderung, Ø/Tag, Achsen) */
@@ -579,6 +580,24 @@ function periodMacroStats(daysBack){
   }
   return{cnt:cnt,kcal:cnt?kSum/cnt:0,p:cnt?pSum/cnt:0,c:cnt?cSum/cnt:0,f:cnt?fSum/cnt:0,waterAvg:wSum/daysBack,trCount:trCount};
 }
+function openImproveDialog(name,last){
+ var old=document.getElementById("exerciseImproveDialog");if(old)old.remove();
+ var dlg=document.createElement("dialog");dlg.id="exerciseImproveDialog";
+ dlg.style.cssText="border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);max-width:360px;width:calc(100% - 32px);box-shadow:0 20px 70px #0008";
+ dlg.innerHTML='<form method="dialog" class="card" style="margin:0;padding:18px;border:1px solid var(--line)"><div class="top"><b>↗ Verbesserung · '+esc(name)+'</b><button class="ic" value="cancel" aria-label="Schließen">×</button></div><p class="mu" style="margin:0 0 12px">Aktuell: '+last.w+' kg · '+last.r+' Wiederholungen</p><div class="g"><div><label for="improve_w">Neues Gewicht (kg)</label><input id="improve_w" type="number" step="0.5" min="0" value="'+last.w+'"></div><div><label for="improve_r">Neue Wiederholungen</label><input id="improve_r" type="number" min="1" value="'+last.r+'"></div></div><div class="two" style="margin-top:14px"><button class="sec" value="cancel">Abbrechen</button><button class="pri" id="improve_save" value="default">Grundwert speichern</button></div></form>';
+ document.body.appendChild(dlg);
+ dlg.querySelector("form").addEventListener("submit",function(e){if(!e.submitter||e.submitter.id!=="improve_save")return;e.preventDefault();var nw=Math.max(0,+dlg.querySelector("#improve_w").value||0),nr=Math.max(1,+dlg.querySelector("#improve_r").value||1),found=(S.exercises||[]).filter(function(x){return x.n.toLowerCase()===name.toLowerCase()})[0];if(!found){found={id:"ex"+Date.now(),n:name,s:last.s,r:last.r,w:last.w};S.exercises.push(found)}found.w=nw;found.r=nr;found.s=last.s;S.plans.forEach(function(pl){pl.ex.forEach(function(ex){if(ex.n.toLowerCase()===name.toLowerCase()){ex.w=nw;ex.r=nr}})});save();dlg.close();showToast("Neuer Grundwert für "+name+" gespeichert.");render()});
+ dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});dlg.showModal();
+}
+function trainingWeightChart(){
+ var pg=prog(),names=Object.keys(pg).sort();
+ if(!names.length)return'<p class="mu">Noch keine Trainingsgewichte vorhanden. Trage Krafttraining mit Übungen und Gewichten ein.</p>';
+ var chosen=window._trainProgName&&pg[window._trainProgName]?window._trainProgName:names[0],arr=pg[chosen].slice(-20),vals=arr.map(function(x){return +x.w||0});
+ var min=Math.min.apply(0,vals),max=Math.max.apply(0,vals);if(max===min){max+=1;min=Math.max(0,min-1)}
+ var pts=vals.map(function(v,i){return(12+i*(296/Math.max(1,vals.length-1))).toFixed(1)+','+(116-(v-min)/(max-min)*94).toFixed(1)}).join(' ');
+ var circles=vals.map(function(v,i){var x=12+i*(296/Math.max(1,vals.length-1)),y=116-(v-min)/(max-min)*94;return'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="var(--accent)"/>'}).join('');
+ return'<label class="mu" for="train_prog_pick">Übung auswählen</label><select id="train_prog_pick" style="margin:6px 0 8px">'+names.map(function(n){return'<option value="'+esc(n)+'"'+(n===chosen?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><div class="mu" style="display:flex;justify-content:space-between"><span>'+min.toLocaleString("de-DE")+' kg</span><b>'+max.toLocaleString("de-DE")+' kg</b></div><svg viewBox="0 0 320 132" width="100%" role="img" aria-label="Verlauf der Trainingsgewichte"><path d="M10 22H310M10 69H310M10 116H310" stroke="var(--line)" stroke-width="1" fill="none"/><polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+circles+'</svg><div class="mu" style="display:flex;justify-content:space-between;font-size:11px"><span>'+dstr(arr[0].d)+'</span><span>'+dstr(arr[arr.length-1].d)+'</span></div>'+arr.slice().reverse().map(function(x){return'<div class="row" style="margin-top:5px"><span>'+dstr(x.d)+'<small>'+x.s+' Sätze × '+x.r+' Wdh.</small></span><b>'+x.w+' kg</b></div>'}).join('');
+}
 function vV(){
   var M=S.cfg.mods||{};
   var w7=periodMacroStats(7),m30=periodMacroStats(30);
@@ -595,7 +614,8 @@ function vV(){
     }
     h+='</section>';
   }
-  h+='<section class="card"><div class="sh"><b>📈 Gewichts- &amp; Körperverlauf</b><span class="vit-badge">Verlauf</span></div>'+chart2()+'</section>';
+  var pt=S.ui.progressTab||"body";
+  h+='<section class="card"><div class="sh"><b>📈 Verlauf</b><span class="vit-badge">Verlauf</span></div><div class="seg"><button data-a="ptab" data-v="training" class="'+(pt==="training"?"on":"")+'">Trainingsgewichte</button><button data-a="ptab" data-v="body" class="'+(pt==="body"?"on":"")+'">Körpermaße</button></div>'+(pt==="training"?trainingWeightChart():chart2())+'</section>';
   if(M.bodyMeasures!==false){
     h+='<section class="card"><div class="sh"><b>📏 Einzelne Maße eintragen</b><span class="rmpill">cm / kg</span></div><div class="g" style="margin-top:10px"><div><label for="b_d">Datum</label><input id="b_d" type="date" value="'+today+'" max="'+today+'"></div>';
     BF.forEach(function(f){h+='<div><label for="b_'+f[0]+'">'+f[1]+'</label><input id="b_'+f[0]+'" type="number" step="0.1" inputmode="decimal"></div>'});
@@ -1069,6 +1089,9 @@ function vZ(){
   h+='<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="mu" style="margin-bottom:6px">Eigenes Supplement anlegen</div>';
   h+='<div class="g"><input id="ns" placeholder="Name, z. B. Magnesium, Multivitamin …" aria-label="Supplement" enterkeyhint="done"><button class="sec" data-a="as">Hinzufügen</button></div></div></section></details>';
 
+  h+='<details class="card" style="margin-bottom:10px"><summary style="margin:0;color:var(--ink);font-weight:700">📚 Übungsbibliothek · '+(S.exercises||[]).length+' Übungen</summary><p class="mu" style="margin:8px 0">Lege jede Übung einmal mit deinem aktuellen Grundgewicht, Sätzen und Wiederholungen an. Diese Werte kannst du in Trainingstagen wiederverwenden.</p>';
+  (S.exercises||[]).forEach(function(x,i){h+='<details style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)"><summary style="margin:0;color:var(--ink);font-weight:700">'+esc(x.n)+' · '+(x.s||3)+' × '+(x.r||10)+' · '+(x.w||0)+' kg</summary><div class="ex" style="margin:10px 0 0"><input class="n" data-lib="'+i+'" data-lf="n" value="'+esc(x.n)+'" aria-label="Übungsname"><button data-a="libdel" data-v="'+i+'" aria-label="Übung löschen">×</button><div><label>Sätze</label><input data-lib="'+i+'" data-lf="s" type="number" value="'+(x.s||3)+'"></div><div><label>Wdh.</label><input data-lib="'+i+'" data-lf="r" type="number" value="'+(x.r||10)+'"></div><div><label>kg</label><input data-lib="'+i+'" data-lf="w" type="number" step="0.5" value="'+(x.w||0)+'"></div></div></details>'});
+  h+='<div class="ex" style="margin-top:10px"><input class="n" id="lib_n" placeholder="Neue Übung, z. B. Bankdrücken"><button data-a="libadd">＋</button><div><label>Sätze</label><input id="lib_s" type="number" value="3"></div><div><label>Wdh.</label><input id="lib_r" type="number" value="10"></div><div><label>kg</label><input id="lib_w" type="number" step="0.5" value="0"></div></div></details>';
   h+='<section class="card"><div class="sh"><b>🏋️ Neuer Trainingstag</b><span class="rmpill">'+S.plans.length+' Pläne</span></div><p class="mu" style="margin:6px 0 8px">Lege fest, welche Übungen z. B. zu Pull, Push oder Torso gehören. Gespeicherte Tage bearbeitest du im Training-Tab über den Stift.</p><div class="g"><input id="npn" placeholder="Name, z. B. Push oder Pull" aria-label="Name"><button class="pri" data-a="np">Trainingstag erstellen</button></div></section>';
   h+=planCards();
 
@@ -1464,12 +1487,12 @@ function keySmp(){
   var hint=(s===400||s===401||s===403)?"Schlüssel prüfen (Einstellungen → KI-Zugang) – passt der Anbieter „"+pn+"“ zum Schlüssel?":s===404?"Modell „"+mdl+"“ nicht gefunden – im Feld „Modell“ ein gültiges Modell eintragen.":s===429?"Limit erreicht – kurz warten oder anderes Modell wählen.":s>=500?"KI-Server gerade überlastet – gleich nochmal versuchen.":"";
   return aiErr("KI-Fehler "+s+(hint?": "+hint:"")+(m?" ("+String(m).slice(0,140)+")":""))
  }
- async function call(prompt,o){o=o||{};var img=null;
-  if(o.images&&o.images[0])img=await shrink(o.images[0]);
+ async function call(prompt,o){o=o||{};var imgs=[];
+  if(o.images&&o.images.length)imgs=await Promise.all(o.images.map(function(f){return shrink(f)}));
   var ai=S.ai,pv=ai.provider||"gemini",key=aiKey(),mdl=ai.model||dm(pv),r,d,t;
   if(!key)throw aiErr("Kein API-Schlüssel gespeichert (Einstellungen → KI-Zugang).");
   if(pv==="gemini"){
-   var parts=[{text:prompt}];if(img)parts.push({inline_data:{mime_type:img.m,data:img.d}});
+   var parts=[{text:prompt}];imgs.forEach(function(img){parts.push({inline_data:{mime_type:img.m,data:img.d}})});
    var gb={contents:[{parts:parts}]};if(o.json)gb.generationConfig={responseMimeType:"application/json"};
    r=await post("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(mdl)+":generateContent",{"content-type":"application/json","x-goog-api-key":key},JSON.stringify(gb));
    if(!r.ok)throw await httpErr(r,pv,mdl);
@@ -1477,7 +1500,7 @@ function keySmp(){
    t=((d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[]).map(function(c){return c.text||""}).join("");
    if(!t){var br=d.promptFeedback&&d.promptFeedback.blockReason;throw aiErr("Die KI hat keine Antwort geliefert"+(br?" ("+br+")":"")+". Bitte anderes Foto oder genauere Beschreibung versuchen.")}
   }else{
-   var content=[];if(img)content.push({type:"image",source:{type:"base64",media_type:img.m,data:img.d}});content.push({type:"text",text:prompt});
+   var content=[];imgs.forEach(function(img){content.push({type:"image",source:{type:"base64",media_type:img.m,data:img.d}})});content.push({type:"text",text:prompt});
    r=await post("https://api.anthropic.com/v1/messages",{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},JSON.stringify({model:mdl,max_tokens:1500,messages:[{role:"user",content:content}]}));
    if(!r.ok)throw await httpErr(r,pv,mdl);
    d=await r.json();t=(d.content||[]).map(function(c){return c.text||""}).join("");
@@ -1523,6 +1546,7 @@ async function importAll(text){
 
 /* App Event Listener */
 $("app").addEventListener("change",function(e){var t=e.target;
+if(t.id==="train_prog_pick"){window._trainProgName=t.value;render();return}
 if(t.dataset.sc!=null){var scA=suppEnsure(t.dataset.sc),scC=scA[+t.dataset.i],scF=t.dataset.f;if(scC){if(scF==="v")scC.v=Math.max(0,parseFloat(t.value)||0);else if(scF==="u")scC.u=t.value;else if(scF==="k"){scC.k=t.value;scC.u=nutUnit(t.value)}}save();if(scF==="k"){zOpen=true;render()}return}
 if(t.id==="tol"){S.goals.tol=parseFloat(t.value)||10;save();return}
 if(t.id==="maint"){
@@ -1542,6 +1566,7 @@ if(t.id==="maint"){
 if(t.id==="gwk"){S.grades.wk=Math.min(100,Math.max(0,parseFloat(t.value)||0));save();render();return}
 if(t.dataset.abi){S.grades.abi[t.dataset.abi]=t.value;save();render();return}
 if(t.id==="impf"){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importAll(r.result).catch(function(){showToast("Fehler beim Lesen der Backup-Datei.",true)})};r.readAsText(f);t.value="";return}
+if(t.dataset.lib!=null){var lx=S.exercises[+t.dataset.lib],lf=t.dataset.lf;if(lx){lx[lf]=lf==="n"?t.value:(parseFloat(t.value)||0);save()}return}
 if(t.dataset.pn!=null){S.plans[+t.dataset.pn].n=t.value;save();return}
 if(t.dataset.f){var x=S.plans[+t.dataset.p].ex[+t.dataset.e];x[t.dataset.f]=t.dataset.f==="n"?t.value:t.dataset.f==="u"?t.checked:(parseFloat(t.value)||0);save();return}
 if(t.id==="pp_date"){window._pphotoDate=t.value;return}
@@ -1637,10 +1662,15 @@ else if(a==="bakdirx"){bakDir=null;bakPerm="";metaSet("bakdir",null);render();sh
 else if(a==="rtadd"){var wd=+$("rt_wd").value,spId=$("rt_sp").value,rn=$("rt_n").value.trim(),plId=$("rt_pl").value,dur=Math.max(5,parseInt($("rt_dur").value,10)||60);S.routines.push({id:"rt"+Date.now(),wd:wd,spId:spId,n:rn,planId:plId,dur:dur,autoDismiss:true});save();showToast("Wochentags-Routine gespeichert.");}
 else if(a==="rtdel"){S.routines=S.routines.filter(function(r){return r.id!==v});save();showToast("Routine entfernt.");}else if(a==="abnow"){runAutoBackup(true);showToast("Auto-Snapshot aktualisiert.");render();return}else if(a==="abrest"){restoreAutoBackup(b.dataset.abk,v);return}
 else if(a==="imp"){$("impf").click();return}
+else if(a==="libadd"){var ln=$("lib_n").value.trim();if(!ln){$("lib_n").focus();return}S.exercises.push({id:"ex"+Date.now(),n:ln,s:Math.max(1,+$("lib_s").value||3),r:Math.max(1,+$("lib_r").value||10),w:Math.max(0,+$("lib_w").value||0)});save();zOpen=true;showToast("Übung in Bibliothek gespeichert.")}
+else if(a==="libdel"){S.exercises.splice(+v,1);save()}
+else if(a==="addlibplan"){var li=$("lib_plan_"+v),lx=li&&S.exercises[+li.value];if(lx)S.plans[+v].ex.push({n:lx.n,s:lx.s,r:lx.r,w:lx.w,u:false});save()}
+else if(a==="improve"){var nm=decodeURIComponent(v),curx=prog()[nm]||[],last=curx[curx.length-1];if(last)openImproveDialog(nm,last)}
 else if(a==="np"){var nn=$("npn").value.trim();if(!nn){$("npn").focus();return}var npid=Date.now();S.plans.push({id:npid,n:nn,days:[],ex:[]});EP=npid;save()}
 else if(a==="dp"){var pid=S.plans[+v].id;S.plans.splice(+v,1);Object.keys(S.days).forEach(function(k){var tt=S.days[k].train;if(tt&&tt.plan===pid)delete tt.plan});save()}
 else if(a==="ae"){S.plans[+v].ex.push({n:"",s:3,r:10,w:0});save()}
 else if(a==="de"){S.plans[+b.dataset.p].ex.splice(+v,1);save()}
+else if(a==="ptab"){S.ui.progressTab=v;save();render();return}
 else if(a==="sb"){var dt=$("b_d").value||today,o=S.body[dt]||{},any=0;BF.forEach(function(f){var x=parseFloat($("b_"+f[0]).value);if(x>0){o[f[0]]=x;any=1}});if(!any){$("bm").textContent="Trage mindestens einen Wert ein.";return}S.body[dt]=o;save()}
 else if(a==="db"){delete S.body[v];save()}
 else if(a==="picksv"){window._selSavedRec=(window._selSavedRec===v)?"":v;render();return}
@@ -1747,7 +1777,7 @@ var p="Du bist ein Ernährungscoach. Schlage auf Deutsch 2 abwechslungsreiche, a
 try{var res=await smp(p,{onText:function(x){recOut=x.text;o.innerHTML=renderAiRecipeCards(recOut)}});recOut=res.text;o.innerHTML=renderAiRecipeCards(recOut)}catch(er){o.innerHTML='<p class="err" style="margin:0">Das hat nicht geklappt. Versuche es gleich noch einmal.</p>'}}
 
 /* Sheet: Produktsuche, Favoriten, Open Food Facts & Mahlzeit-Kombis (Screenshot 1) */
-var FK=["kcal","p","c","f","fi","su","sa"].concat(MICRO_KEYS),photo=null,curCode="",stream=null,timer=0;
+var FK=["kcal","p","c","f","fi","su","sa"].concat(MICRO_KEYS),photos=[],aiFoodAnswer="",aiFoodQuestion="",curCode="",stream=null,timer=0;
 function FE(k){return $("f_"+k)||{value:"",dummy:1}}
 (function(){
   var mc=$("f_micro");
@@ -2042,7 +2072,7 @@ function openSheet(m,scan){
   if(scan){setSheetTab("scan");$("scanBtn").click()}else setSheetTab("search");
 }
 function stopCam(){clearTimeout(timer);clearInterval(timer);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}try{trk=null}catch(e){}$("vid").hidden=true;if($("scanph"))$("scanph").hidden=false;var tb=$("torchBtn");if(tb){tb.hidden=true;tb.dataset.on="";tb.textContent="Licht an"}var sb2=$("scanBtn");if(sb2)sb2.textContent="Kamera starten"}
-function closeSheet(){stopCam();$("sheet").hidden=true;["fn","code","desc","photo","psearch"].forEach(function(i){$(i).value=""});$("fa").value="100";$("funit").value="g";$("f_add_water").checked=true;syncUnitUI();FK.forEach(function(k){FE(k).value=""});$("fs").checked=true;$("ffav").checked=false;photo=null;curCode="";delete $("f_kcal").dataset.auto;calcHint()}
+function closeSheet(){stopCam();$("sheet").hidden=true;["fn","code","desc","photo","psearch","ai_answer"].forEach(function(i){$(i).value=""});$("fa").value="100";$("funit").value="g";$("f_add_water").checked=true;syncUnitUI();FK.forEach(function(k){FE(k).value=""});$("fs").checked=true;$("ffav").checked=false;photos=[];aiFoodAnswer="";aiFoodQuestion="";if($("ai_chatlog"))$("ai_chatlog").innerHTML="";if($("ai_followup"))$("ai_followup").hidden=true;curCode="";delete $("f_kcal").dataset.auto;calcHint()}
 function syncUnitUI(){
   var isMl=$("funit").value==="ml";
   $("ml_water_opt").hidden=!isMl;
@@ -2187,24 +2217,61 @@ if($("bcPhoto"))$("bcPhoto").addEventListener("change",async function(){
  }catch(e){msg(camErr(e))}
 });
 $("photoBtn").addEventListener("click",function(){$("photo").click()});
-$("photo").addEventListener("change",function(){photo=this.files[0]||null;if(photo){setSheetTab("manual");msg("Foto gewählt. Tippe auf „Mit KI schätzen“.")}});
-$("aiGo").addEventListener("click",async function(){
- var btn=this;if(btn.dataset.busy==="1")return;
+$("photo").addEventListener("change",function(){
+ photos=Array.prototype.slice.call(this.files||[]);this.value="";
+ if(photos.length){setSheetTab("manual");$("ai_chatlog").innerHTML='<div class="mu">'+photos.length+' Bild'+(photos.length===1?'':'er')+' angehängt. Du kannst sie zusammen mit einer Beschreibung senden.</div>'}
+});
+function aiChatLine(who,text){var el=$("ai_chatlog");if(!el)return;var d=document.createElement("div");d.style.cssText="padding:9px 11px;border-radius:12px;max-width:92%;"+(who==="Du"?"align-self:flex-end;background:var(--accent);color:white":"align-self:flex-start;background:var(--bg);border:1px solid var(--line)");d.textContent=(who?who+": ":"")+text;el.appendChild(d)}
+function showFoodQuestion(q,opts){
+ aiFoodQuestion=q||"";$("ai_followup").hidden=!q;
+ if(!q)return;
+ $("ai_question").textContent=q;
+ $("ai_options").innerHTML=(opts||[]).map(function(x){return'<button type="button" class="sec" data-food-option="'+esc(x)+'">'+esc(x)+'</button>'}).join("");
+}
+$("ai_options").addEventListener("click",function(e){var b=e.target.closest("[data-food-option]");if(b)$("ai_answer").value=b.dataset.foodOption});
+async function runFoodEstimate(answer){
+ var btn=$("aiGo");if(btn.dataset.busy==="1")return;
  if(!smp){msg("Trage unter „Einstellungen → KI-Zugang“ einen API-Schlüssel ein.");return}
- if(isOff()){msg("Offline: Die KI-Schätzung braucht Internet. Trage die Werte von Hand ein.");return}
- var desc=$("desc").value.trim();if(!desc&&!photo){msg("Wähle ein Foto oder beschreibe die Mahlzeit.");return}
+ if(isOff()){msg("Offline: Die KI-Schätzung braucht Internet.");return}
+ var desc=$("desc").value.trim();
+ if(!desc&&!photos.length&&!answer){msg("Beschreibe dein Essen oder füge mindestens ein Bild hinzu.");return}
  btn.dataset.busy="1";btn.disabled=true;
- var t0=Date.now(),tick=setInterval(function(){msg("KI schätzt … "+Math.round((Date.now()-t0)/1000)+" s")},1000);
- msg("KI schätzt …");
- try{var o={},im=false;try{im=(await smp.limits()).images}catch(e){}if(photo&&im)o.images=[photo];
- var hasImg=!!(photo&&im);
- var pr0="Du schätzt Nährwerte für ein Ernährungstagebuch. "+(desc?(hasImg?"Es gibt ein Foto UND eine Beschreibung des Nutzers. ":"")+"Die Beschreibung des Nutzers hat ABSOLUTEN VORRANG vor dem Foto: Schätze AUSSCHLIESSLICH das, was in der Beschreibung steht (z. B. nur die genannten Stücke, Anteile oder Mengen), auch wenn auf dem Foto mehr zu sehen ist; alles andere auf dem Foto ignorierst du komplett. Mengen, Stückzahlen und Gewichte aus der Beschreibung übernimmst du genau so wie genannt – du zweifelst sie nicht an. Das Foto dient nur dazu, Aussehen und Größe der beschriebenen Dinge einzuschätzen. Beschreibung des Nutzers: \""+desc+"\". ":"Schätze die gesamte Mahlzeit, die auf dem Foto zu sehen ist. ");
- var r=await smp.json(pr0+"„grams“ ist das Gewicht genau der Menge, die du schätzt (bei Beschreibung: nur die beschriebene Menge), „name“ benennt genau diese Menge. Antworte NUR mit JSON: {\"name\":string,\"grams\":number,\"kcal\":number,\"protein\":number,\"carbs\":number,\"fat\":number,\"fiber\":number,\"sugar\":number,\"salt\":number,"+NUT.map(function(x){return'\"'+x[0]+'\":number'}).join(",")+"}. Alle Werte gelten für genau diese Menge (grams), nicht pro 100 g. Salz in g. Vitamine/Mineralstoffe/Fettsäuren in diesen Einheiten: "+NUT.map(function(x){return x[0]+" in "+x[2]}).join(", ")+".",o);
- var g=+r.grams||100,f=100/g,q=function(x){return Math.round((+x||0)*f*10)/10};
- var fo={n:r.name||desc,kcal:q(r.kcal),p:q(r.protein),c:q(r.carbs),f:q(r.fat),fi:q(r.fiber),su:q(r.sugar),sa:q(r.salt)};NUT.forEach(function(x){var mv=+r[x[0]]||0;if(mv>0)fo[x[0]]=Math.round(mv*f*100)/100});fill(fo);$("fa").value=Math.round(g);curCode="";
- msg("Schätzung inkl. Vitamine & Mikros eingetragen.")}
- catch(e){msg(e&&e.api?e.message:"Die Schätzung hat nicht geklappt"+(e&&e.message?" ("+e.message+")":"")+". Trage die Werte von Hand ein.")}
+ var tick=setInterval(function(){msg("KI analysiert …")},1200);msg("KI analysiert …");
+ try{
+  var lim=false;try{lim=(await smp.limits()).images}catch(e){}
+  var o={};if(photos.length&&lim)o.images=photos;
+  var hasImg=!!(photos.length&&lim);
+  var prompt="Du bist ein genauer, vorsichtiger Ernährungs-Tracking-Assistent. Nutzerbeschreibung hat Vorrang vor Bildinhalten. Beschreibung: "+(desc||"Keine zusätzliche Beschreibung.")+". ";
+  if(answer)prompt+="Antwort auf deine Rückfrage: "+answer+". ";
+  prompt+="Bilder vorhanden: "+(hasImg?"ja, alle angehängten Bilder gemeinsam auswerten":"nein")+". ";
+  prompt+="Wenn eine entscheidende Unsicherheit besteht (z.B. Bratfett, Sauce, Menge, Zubereitung), stelle GENAU EINE kurze, leicht beantwortbare Rückfrage und liefere noch keine endgültigen Nährwerte. Wenn keine wichtige Rückfrage nötig ist oder der Nutzer bereits 'weiß ich nicht' sagt, schätze realistisch mit plausibler Standardannahme. Bei unbekannter Zubereitung verwende einen realistischen Mittelwert. ";
+  prompt+="Antworte ausschließlich als JSON mit Feldern: question (string oder leer), options (Array aus 2-4 kurzen Antwortmöglichkeiten), name (string), grams (number), kcal (number), kcal_min (number), kcal_max (number), protein (number), carbs (number), fat (number), fiber (number), sugar (number), salt (number), "+NUT.map(function(x){return'"'+x[0]+'":number'}).join(", ")+". Falls question nicht leer ist, können Nährwerte 0 sein. Wenn geschätzt wird, alle Werte für die gesamte genannte Portion angeben, nicht pro 100g. Salz in g. Mikronährstoffe: "+NUT.map(function(x){return x[0]+" in "+x[2]}).join(", ")+".";
+  var r=await smp.json(prompt,o);
+  if(r.question){
+    if(answer)aiChatLine("Du",answer);
+    aiChatLine("VitaLeo",r.question);
+    showFoodQuestion(r.question,r.options||[]);
+    $("ai_answer").focus();
+    msg("Eine kurze Rückfrage hilft, die Schätzung zu verbessern.");
+  }else{
+    if(answer)aiChatLine("Du",answer);
+    showFoodQuestion("",[]);
+    var g=+r.grams||100,f=100/g,q=function(x){return Math.round((+x||0)*f*10)/10};
+    var fo={n:r.name||desc||"Mahlzeit",kcal:q(r.kcal),p:q(r.protein),c:q(r.carbs),f:q(r.fat),fi:q(r.fiber),su:q(r.sugar),sa:q(r.salt)};
+    NUT.forEach(function(x){var mv=+r[x[0]]||0;if(mv>0)fo[x[0]]=Math.round(mv*f*100)/100});
+    fill(fo);$("fa").value=Math.round(g);curCode="";
+    var range=(+r.kcal_min>0&&+r.kcal_max>=+r.kcal_min)?(" · geschätzte Spanne "+Math.round(+r.kcal_min)+"–"+Math.round(+r.kcal_max)+" kcal"):"";
+    aiChatLine("VitaLeo","Schätzung fertig: "+fo.n+" · ca. "+Math.round(+r.kcal||0)+" kcal"+range+". Du kannst die Werte unten prüfen und anpassen.");
+    msg("Schätzung eingetragen. Prüfe bei Bedarf Menge und Nährwerte.");
+    aiFoodAnswer="";aiFoodQuestion="";
+  }
+ }catch(e){msg(e&&e.api?e.message:"Die Schätzung hat nicht geklappt"+(e&&e.message?" ("+e.message+")":"")+". Bitte versuche es erneut.")}
  finally{clearInterval(tick);btn.disabled=false;delete btn.dataset.busy}
+}
+$("aiGo").addEventListener("click",function(){runFoodEstimate("")});
+$("ai_reply").addEventListener("click",function(){
+ var a=$("ai_answer").value.trim();if(!a)a="Weiß ich nicht – bitte mit einer realistischen Standardannahme schätzen.";
+ $("ai_answer").value="";runFoodEstimate(a);
 });
 $("aiMicroBtn").addEventListener("click",async function(){
  if(!smp){msg("Trage unter „Einstellungen → KI-Zugang“ einen API-Schlüssel ein.");return}
@@ -2271,7 +2338,7 @@ else{var s=AS.sp,curEff=AS.eff||"med";h+=hd(s.ic+" "+esc(s.n))+'<div class="g"><
 h+='<label class="mu" style="display:block;margin-top:12px">Wie anstrengend war es?</label><div class="chips" style="margin-top:6px;margin-bottom:4px">'+[["easy","😌 Locker (−25%)"],["med","🙂 Mittel"],["hard","🔥 Anstrengend (+20%)"]].map(function(eo){return'<button type="button" data-x="eff" data-v="'+eo[0]+'" class="'+(curEff===eo[0]?"on":"")+'">'+eo[1]+'</button>'}).join("")+'</div>';
 if(s.id==="kraft"){h+='<label class="mu" for="a_p" style="display:block;margin-top:10px">Trainingstag</label><select id="a_p"><option value="">Freies Training</option>'+S.plans.map(function(q){return'<option value="'+q.id+'"'+(String(q.id)===AS.pl?" selected":"")+'>'+esc(q.n)+'</option>'}).join("")+'</select><p class="mu" style="margin:12px 0 6px">Übungen nur für heute:</p>';
 AS.ex.forEach(function(x,i){var a='data-xi="'+i+'"';h+='<div class="ex"><input class="n" '+a+' data-xf="n" value="'+esc(x.n)+'" placeholder="Übung" aria-label="Übung"><button data-x="de2" data-v="'+i+'" aria-label="Übung löschen">×</button><div><label>Sätze</label><input '+a+' data-xf="s" type="number" inputmode="numeric" value="'+x.s+'"></div><div><label>Wdh.</label><input '+a+' data-xf="r" type="number" inputmode="numeric" value="'+x.r+'"></div><div><label>kg</label><input '+a+' data-xf="w" type="number" inputmode="decimal" value="'+x.w+'"></div><label class="chk" style="grid-column:1/5;min-height:36px"><input type="checkbox" '+a+' data-xf="u"'+(x.u?" checked":"")+'> Einseitig (je Seite)</label></div>'});
-h+='<button class="sec" data-x="ae" style="width:100%">+ Übung</button>'+(AS.pl?'<label class="chk"><input type="checkbox" id="a_sv"> Änderungen auch im gespeicherten Trainingstag übernehmen</label>':"")}
+h+='<div class="g" style="margin-top:8px"><select id="a_exlib"><option value="">Übung aus Bibliothek wählen …</option>'+(S.exercises||[]).map(function(x,j){return'<option value="'+j+'">'+esc(x.n)+'</option>'}).join('')+'</select><button class="sec" data-x="addlib">Hinzufügen</button></div><button class="sec" data-x="ae" style="width:100%">+ Eigene Übung</button>'+(AS.pl?'<label class="chk"><input type="checkbox" id="a_sv"> Änderungen auch im gespeicherten Trainingstag übernehmen</label>':"")}
 h+='<label class="mu" for="a_c" style="display:block;margin-top:14px">Verbrannte kcal (Richtwert: ~'+est()+' kcal)</label><div class="g"><input id="a_c" type="number" inputmode="numeric" value="'+esc(AS.kc)+'" placeholder="leer = Richtwert ('+est()+')">'+'<button class="sec" data-x="ai">Mit KI prüfen</button></div><p class="err" id="a_m" role="status"></p><button class="pri" data-x="save">Eintragen</button>'}
 $("asheet").innerHTML=h+'</div>'}
 async function aiKcal(){var m=$("a_m"),d=parseFloat(AS.dur)||0;if(!(d>0)){m.style.color="var(--bad)";m.textContent="Gib zuerst die Dauer ein.";return}
@@ -2294,6 +2361,7 @@ else if(x==="new")AS={step:1};
 else if(x==="mk"){var n=$("sn").value.trim();if(!n){$("a_m").textContent="Gib einen Namen ein.";return}var ns={id:"c"+Date.now(),n:n,ic:"⭐",met:+$("si").value,km:$("sk").checked?1:0};(S.sports=S.sports||[]).push(ns);save();newAS(ns)}
 else if(x==="eff"){AS.eff=v;if(!AS.kc)AS.kc="";}
 else if(x==="ae")AS.ex.push({n:"",s:3,r:10,w:0});
+else if(x==="addlib"){var el=$("a_exlib"),lib=el&&S.exercises[+el.value];if(lib)AS.ex.push({n:lib.n,s:lib.s,r:lib.r,w:lib.w,u:false});}
 else if(x==="de2")AS.ex.splice(+v,1);
 else if(x==="ai"){aiKcal();return}
 else if(x==="save"){saveAct();return}
