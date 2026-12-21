@@ -321,3 +321,44 @@ details.mi>summary{color:var(--ink)}
 details>summary{margin-top:0}
 details.mi>summary{margin-top:12px}
 .card details:not(:first-child){margin-top:10px}
+
+
+/* VitaLeo v3.14 – kompaktere, app-ähnliche Trainings- und KI-Chat-Oberfläche */
+.train-edit-action{font-size:13px;font-weight:700;border-radius:11px;white-space:nowrap}
+.progression-card{padding:12px 14px;margin-bottom:8px}
+.progression-card>summary{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1fr) 18px;gap:8px;align-items:center;color:var(--ink);margin:0;list-style:none;cursor:pointer}
+.progression-card>summary::-webkit-details-marker{display:none}
+.prog-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.prog-current{font-weight:650;min-width:0;overflow-wrap:anywhere}
+.prog-best{color:var(--mu);font-size:13px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.prog-chevron{color:var(--mu);font-size:21px;text-align:right}
+.progression-card[open]>summary{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ai-photo-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.ai-photo-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ai-photo-count{font-size:12px;color:var(--mu);font-weight:650}
+.ai-result-card{align-self:flex-start;width:100%;max-width:100%;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.ai-result-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ai-result-head b{font-size:15px}
+.ai-result-head span{font-size:11px;color:var(--accent);font-weight:750;background:var(--soft);padding:4px 8px;border-radius:99px}
+.ai-kcal{font-size:25px;font-weight:850;margin:8px 0 10px}
+.ai-macro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ai-macro-grid>div{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:8px;min-width:0}
+.ai-macro-grid small{display:block;color:var(--mu);font-size:11px}
+.ai-macro-grid b{display:block;font-size:14px;overflow-wrap:anywhere}
+.ai-result-note{font-size:12px;color:var(--mu);margin:9px 0 0}
+#ai_chatlog>div:not(.ai-result-card){max-width:92%;padding:10px 12px;border-radius:14px;line-height:1.4}
+#ai_chatlog>div:first-child{margin-top:2px}
+@media(max-width:390px){
+ .progression-card>summary{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) 18px;gap:6px}
+ .prog-best{grid-column:1/3;font-size:12px}
+ .prog-chevron{grid-column:3;grid-row:1/3}
+ .ai-macro-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .ai-macro-grid>div{padding:7px 5px}
+}
+
+.ai-chat-message{max-width:92%;padding:10px 12px;border-radius:14px;line-height:1.4;overflow-wrap:anywhere}
+.ai-chat-user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+.ai-chat-assistant{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}
+
+#ai_chatlog>.ai-chat-user{align-self:flex-end;background:var(--accent);color:#fff;border:0;border-bottom-right-radius:5px}
+#ai_chatlog>.ai-chat-assistant{align-self:flex-start;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px}
