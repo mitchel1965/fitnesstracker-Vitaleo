@@ -61,7 +61,7 @@ details.mi summary{text-align:center;text-transform:uppercase;letter-spacing:.08
 .sb{position:fixed;left:50%;transform:translateX(-50%);width:min(492px,calc(100% - 28px));bottom:calc(72px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;height:56px;z-index:3;box-shadow:0 -6px 18px rgba(0,0,0,.5)}
 .sb>button:first-child{flex:1;height:100%;text-align:left;background:none;border:0;color:var(--mu);font-size:17px;padding-left:16px}.sb .ic{border:0;background:none}.sb .ic svg{stroke:var(--o)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{height:104px;border-radius:18px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600}.tile span{font-size:34px}
-details.acc{margin-bottom:12px}details.acc>summary{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:700;font-size:17px;color:var(--ink);margin:0;display:flex;justify-content:space-between;cursor:pointer}details.acc>summary::after{content:"›";transform:rotate(90deg);color:var(--mu)}details.acc[open]>summary::after{transform:rotate(-90deg)}details.acc>summary::-webkit-details-marker{display:none}details.acc[open]>summary{margin-bottom:12px}
+details.acc{margin-bottom:12px}details.acc>summary{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:700;font-size:17px;color:var(--ink);margin:0;display:flex;justify-content:space-between;cursor:pointer}details.acc>summary::-webkit-details-marker{display:none}details.acc[open]>summary{margin-bottom:12px}
 .cal button.sel{border-color:var(--ink)}.cal small{font-size:10px;line-height:1;min-height:10px}
 
 /* Screenshot 4: Modi Karte */
@@ -288,10 +288,9 @@ button:not(:disabled):active,summary:active{transform:scale(.97);opacity:1}
 details>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;-webkit-tap-highlight-color:transparent}
 details>summary::-webkit-details-marker{display:none}
 details>summary::marker{content:""}
-details:not(.acc)>summary::after{content:"";width:18px;height:18px;margin-left:auto;flex-shrink:0;background:no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A9AA3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");transition:transform .2s}
-details[open]:not(.acc)>summary::after{transform:rotate(180deg)}
+details>summary::after{content:"";width:18px;height:18px;margin-left:auto;flex-shrink:0;background:no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A9AA3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");transition:transform .2s}
+details[open]>summary::after{transform:rotate(180deg)}
 details.acc>summary{font-size:16px;padding:0 16px;min-height:56px;border-radius:18px;justify-content:flex-start;gap:12px}
-details.acc>summary::after{margin-left:auto;font-size:22px;line-height:1}
 details.mi>summary{justify-content:flex-start;text-align:left;text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;color:var(--ink);margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
 details.mi>summary{color:var(--ink)}
 /* Untere Leiste wie bei nativen Apps */
@@ -331,7 +330,6 @@ details.mi>summary{margin-top:12px}
 .prog-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
 .prog-current{font-weight:650;min-width:0;overflow-wrap:anywhere}
 .prog-best{color:var(--mu);font-size:13px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
-.prog-chevron{color:var(--mu);font-size:21px;text-align:right}
 .progression-card[open]>summary{padding-bottom:10px;border-bottom:1px solid var(--line)}
 .ai-photo-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 .ai-photo-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
@@ -350,8 +348,7 @@ details.mi>summary{margin-top:12px}
 #ai_chatlog>div:first-child{margin-top:2px}
 @media(max-width:390px){
  .progression-card>summary{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) 18px;gap:6px}
- .prog-best{grid-column:1/3;font-size:12px}
- .prog-chevron{grid-column:3;grid-row:1/3}
+ .prog-best{grid-column:1/3;grid-row:2;font-size:12px}
  .ai-macro-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  .ai-macro-grid>div{padding:7px 5px}
 }
@@ -362,3 +359,13 @@ details.mi>summary{margin-top:12px}
 
 #ai_chatlog>.ai-chat-user{align-self:flex-end;background:var(--accent);color:#fff;border:0;border-bottom-right-radius:5px}
 #ai_chatlog>.ai-chat-assistant{align-self:flex-start;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px}
+
+/* v3.15 – einfachere Bedienung */
+.row button{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0}
+.row .mpen svg{width:18px;height:18px;fill:none;stroke:var(--o);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row>span:first-child{overflow-wrap:break-word}.row>b{padding-right:8px}
+.mh+.row{margin-top:12px}
+.progression-card>summary::after{grid-column:-2;grid-row:1}
+.sh>.rmpill,.sh>.vit-badge,.sh>.chip{white-space:nowrap;flex-shrink:0}
+.sc .chk .rmpill{margin-left:8px}
+.wmore{margin:-4px 0 12px}.wmore>summary{color:var(--mu);padding:0 4px}
