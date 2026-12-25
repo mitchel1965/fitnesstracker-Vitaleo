@@ -55,7 +55,7 @@ var S=defaultState();
 
 /* Sicherheit: Felder, die ungeprüft ins HTML gelangen (IDs, Zahlen, Einheiten), von HTML-Sonderzeichen befreien.
    Schützt vor manipulierten Backup-Dateien und fehlerhaften KI-/API-Antworten. */
-var SAFE_KEYS={id:1,a:1,kcal:1,p:1,c:1,f:1,fi:1,su:1,sa:1,s:1,r:1,w:1,km:1,dur:1,v:1,u:1,ic:1,d:1,due:1,wd:1,kind:1,m:1,water:1,steps:1,src:1,ls:1,pl:1,mode:1,wk:1,hj:1,level:1};
+var SAFE_KEYS={id:1,a:1,kcal:1,p:1,c:1,f:1,fi:1,su:1,sa:1,s:1,r:1,w:1,km:1,dur:1,v:1,u:1,ic:1,d:1,due:1,wd:1,kind:1,m:1,water:1,steps:1,src:1,ls:1,pl:1,mode:1,wk:1,hj:1,level:1,maint:1,tol:1,creatine:1,useCount:1,lastA:1,waist:1,belly:1,butt:1,hip:1,chest:1,arm:1,thigh:1};
 var ISO_RE=/^\d{4}-\d{2}-\d{2}$/;
 function cleanStr(x){return String(x).replace(/[<>"'`]/g,"")}
 function sanitizeDeep(o,depth){
@@ -64,7 +64,7 @@ function sanitizeDeep(o,depth){
   Object.keys(o).forEach(function(k){
     if(k==="__proto__"||k==="constructor"||k==="prototype"){delete o[k];return}
     var v=o[k];
-    if(typeof v==="string"&&(SAFE_KEYS[k]||k.length<=6&&/^(vit|fe|mg|ca|zn|k|creatine)/.test(k)))o[k]=cleanStr(v);
+    if(typeof v==="string"&&(SAFE_KEYS[k]||MK[k]))o[k]=cleanStr(v);
     else if(typeof v==="number"&&!isFinite(v))o[k]=0;
     else if(v&&typeof v==="object")sanitizeDeep(v,depth+1);
   });
@@ -72,7 +72,7 @@ function sanitizeDeep(o,depth){
 }
 function sanitizeState(st){
   if(!st||typeof st!=="object")return st;
-  ["days","entries"].forEach(function(dk){var D=st[dk];if(D&&typeof D==="object"){Object.keys(D).forEach(function(k){if(!ISO_RE.test(k))delete D[k]})}});
+  ["days","entries","body"].forEach(function(dk){var D=st[dk];if(D&&typeof D==="object"){Object.keys(D).forEach(function(k){if(!ISO_RE.test(k))delete D[k]})}});
   if(st.ai){var keepAi=st.ai;delete st.ai;sanitizeDeep(st);st.ai=keepAi}else sanitizeDeep(st);
   return st;
 }
