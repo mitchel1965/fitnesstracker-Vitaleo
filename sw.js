@@ -1,7 +1,7 @@
-/* VitaLeo – Service Worker v3.17
+/* VitaLeo – Service Worker v3.18
    Online: immer zuerst die aktuelle Version vom Server (Network-first).
    Offline: gespeicherte Version aus dem Cache – alle Tabs funktionieren. */
-var CACHE="flt-v3.17";
+var CACHE="flt-v3.18";
 var CORE=["./","./index.html","./css/style.css","./js/data.js","./js/app.js","./rechtliches.html","./manifest.webmanifest","./icons/favicon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install",function(e){
   self.skipWaiting();
