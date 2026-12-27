@@ -999,7 +999,7 @@ function vZ(){
   h+='<div class="g" style="margin-top:8px"><div><label for="rt_wd">Wochentag</label><select id="rt_wd">'+WD.map(function(w,idx){return'<option value="'+idx+'">'+w+'</option>'}).join("")+'</select></div><div><label for="rt_sp">Sportart</label><select id="rt_sp">'+allSp().map(function(s){return'<option value="'+s.id+'">'+s.ic+' '+esc(s.n)+'</option>'}).join("")+'</select></div><div><label for="rt_n">Name (optional)</label><input id="rt_n" placeholder="z. B. Fußball"></div><div><label for="rt_pl">Trainingstag</label><select id="rt_pl"><option value="">Kein fester Plan</option>'+S.plans.map(function(p){return'<option value="'+p.id+'">'+esc(p.n)+'</option>'}).join("")+'</select></div><div><label for="rt_dur">Dauer (min)</label><input id="rt_dur" type="number" inputmode="numeric" value="60"></div><button class="sec" data-a="rtadd" style="align-self:end">+ Anlegen</button></div></section></details>';
 
   function grp(t,body){return body?'<details class="acc"><summary>'+t+'</summary>'+body+'</details>':""}
-  h+=grp("🧩 App anpassen",tabsCard()+modsCard()+calCard())+grp("💾 Backup &amp; Daten",autoBakCard()+backupCard())+grp("✨ KI-Zugang",aiCard());
+  h+=grp("🧩 App anpassen",tabsCard()+modsCard()+calCard())+grp("💾 Backup &amp; Daten",autoBakCard()+backupCard())+grp("✨ KI-Zugang",aiCard())+'<button type="button" class="sec" data-a="legal" style="width:100%">Datenschutz &amp; Impressum</button>';
   return h;
 }
 
@@ -1477,6 +1477,13 @@ $("app").addEventListener("input",function(e){var t=e.target,R=window._rb;if(!R)
   if(t.id==="rb_n")R.n=t.value;if(t.id==="rb_steps")R.steps=t.value;
 });
 $("app").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="rb_q"){e.preventDefault();var fb=document.querySelector("#rb_res [data-a=rbadd]");if(fb)fb.click();return}if(e.key==="Enter"&&(e.target.id==="ntodo"||e.target.id==="ntdl")){e.preventDefault();var bt=document.querySelector(e.target.id==="ntodo"?"[data-a=tdadd]":"[data-a=tdnlsave]");if(bt)bt.click()}});
+async function showLegal(){
+ var d=document.createElement("dialog"),b='<button type="button" class="pri">Schließen</button>';
+ d.style.cssText="max-width:720px;width:calc(100% - 24px);max-height:88vh;overflow:auto;overflow-wrap:anywhere;padding:18px;border:0;border-radius:18px;background:var(--card);color:inherit";
+ try{var r=await fetch("rechtliches.html");if(!r.ok)throw 0;d.innerHTML=b+new DOMParser().parseFromString(await r.text(),"text/html").querySelector("main").innerHTML+b}catch(x){showToast("Der Text konnte nicht geladen werden.",true);return}
+ d.addEventListener("click",function(e){if(e.target.closest("button"))d.close()});d.addEventListener("close",function(){d.remove()});
+ document.body.append(d);d.showModal();d.scrollTop=0;
+}
 $("app").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
 if(/^(spreset|scadd|scdel|as|ds|sg|mode|rule|rstep|ep|sv2|ae|de|dp|np)$/.test(a)&&view==="z")zOpen=true;
 if(a==="pd"){cur=shift(cur,-1)}else if(a==="nd"){if(cur<maxD)cur=shift(cur,1)}
@@ -1503,6 +1510,7 @@ else if(a==="mtog"){var mo2=(S.ui.mo=S.ui.mo||{});mo2[v]=!mo2[v];save()}
 else if(a==="edititem"){openEditItem(v);return}
 else if(a==="editact"){openEditAct(v);return}
 else if(a==="editbg"){openEditBg(v);return}
+else if(a==="legal"){showLegal();return}
 else if(a==="fullreset"){if(window.confirm("Wirklich alle gespeicherten Daten unwiderruflich löschen?")){localStorage.removeItem(K);localStorage.removeItem(BAK_KEY);localStorage.removeItem(PRE_KEY);try{indexedDB.deleteDatabase("fit-photos")}catch(e){}location.reload()}return}
 else if(a==="del"){var dd=wr(cur),gone=dd.items.filter(function(x){return String(x.id)===v})[0];if(gone&&gone.wml){dd.water=Math.max(0,(dd.water||0)-gone.wml);showToast("Eintrag gelöscht – "+gone.wml+" ml auch vom Wasser abgezogen.")}dd.items=dd.items.filter(function(x){return String(x.id)!==v});save()}
 else if(a==="wq"){var dq=wr(cur),qv=+v;dq.water=Math.max(0,(dq.water||0)+qv);window._lastWq={d:cur,v:qv};save();showToast("💧 +"+qv+" ml Wasser")}

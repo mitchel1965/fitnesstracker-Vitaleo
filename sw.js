@@ -1,8 +1,8 @@
-/* VitaLeo – Service Worker v3.16
+/* VitaLeo – Service Worker v3.17
    Online: immer zuerst die aktuelle Version vom Server (Network-first).
    Offline: gespeicherte Version aus dem Cache – alle Tabs funktionieren. */
-var CACHE="flt-v3.16";
-var CORE=["./","./index.html","./css/style.css","./js/data.js","./js/app.js","./manifest.webmanifest","./icons/favicon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
+var CACHE="flt-v3.17";
+var CORE=["./","./index.html","./css/style.css","./js/data.js","./js/app.js","./rechtliches.html","./manifest.webmanifest","./icons/favicon.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install",function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(CORE)}).catch(function(){}));
@@ -17,7 +17,7 @@ self.addEventListener("fetch",function(e){
   if(u.origin!==self.location.origin)return; /* KI, Barcode-API, Fonts: direkt ans Netz */
   e.respondWith(
     fetch(r,{cache:"no-store"}).then(function(res){
-      if(res&&res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(r.mode==="navigate"?"./index.html":r,cp)})}
+      if(res&&res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(r.mode==="navigate"&&!/\/rechtliches\.html$/.test(u.pathname)?"./index.html":r,cp)})}
       return res;
     }).catch(function(){
       return caches.match(r,{ignoreSearch:true}).then(function(m){
